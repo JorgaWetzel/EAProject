@@ -13,6 +13,9 @@
   - Cooldown nach Trades
   - robusteres SL-/Trailing-Handling
 - Baseline-Preset `presets/XAUUSD_RobiTrendEA_v2_baseline.set` angelegt.
+- `XAUUSD_RobiTrendEA` um einen Volatilitäts-/Regimefilter erweitert:
+  - aktuelle H1-ATR wird gegen eine ATR-Baseline verglichen
+  - Trades werden in zu flachen und in stark überdehnten Phasen blockiert
 
 ## Current Assessment
 

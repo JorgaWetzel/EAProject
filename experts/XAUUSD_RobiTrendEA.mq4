@@ -29,6 +29,10 @@ input double MinBodyATR = 0.20;
 input double MinBreakoutATR = 0.05;
 input int SignalLookbackBars = 2;
 input int CooldownBarsAfterExit = 2;
+input bool UseVolatilityRegimeFilter = true;
+input int VolatilityBaselineLookback = 20;
+input double MinATRRatioToBaseline = 0.85;
+input double MaxATRRatioToBaseline = 1.80;
 input bool EnableDebugLogs = true;
 
 static datetime lastBarTime = 0;
@@ -127,6 +131,44 @@ double CandleBody(int tf, int shift)
 double CandleRange(int tf, int shift)
 {
    return iHigh(Symbol(), tf, shift) - iLow(Symbol(), tf, shift);
+}
+
+double AverageATR(int tf, int startShift, int lookback)
+{
+   if(lookback <= 0)
+      return 0;
+
+   double sum = 0;
+   int count = 0;
+   for(int i = startShift; i < startShift + lookback; i++)
+   {
+      double atr = GetATR(tf, i);
+      if(atr <= 0)
+         continue;
+      sum += atr;
+      count++;
+   }
+
+   if(count <= 0)
+      return 0;
+   return sum / count;
+}
+
+bool VolatilityRegimeOK()
+{
+   if(!UseVolatilityRegimeFilter)
+      return true;
+
+   double currentATR = GetATR(TrendTF, 1);
+   double baselineATR = AverageATR(TrendTF, 2, VolatilityBaselineLookback);
+   if(currentATR <= 0 || baselineATR <= 0)
+      return true;
+
+   double atrRatio = currentATR / baselineATR;
+   bool ok = (atrRatio >= MinATRRatioToBaseline && atrRatio <= MaxATRRatioToBaseline);
+   if(!ok)
+      DebugLog("Volatility regime blocked trade. ATR ratio=" + DoubleToStr(atrRatio, 2) + ", allowed=" + DoubleToStr(MinATRRatioToBaseline, 2) + "-" + DoubleToStr(MaxATRRatioToBaseline, 2));
+   return ok;
 }
 
 bool HasCooldown()
@@ -367,6 +409,7 @@ void OnTick()
       return;
    }
    if(!SpreadOK()) return;
+   if(!VolatilityRegimeOK()) return;
    if(HasCooldown()) return;
    if(OneTradeAtATime && CountOpenPositions() > 0)
    {
