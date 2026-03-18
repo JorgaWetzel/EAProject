@@ -56,30 +56,35 @@ if ([string]::IsNullOrWhiteSpace($ReportName)) {
     $ReportName = "backtest-$stamp"
 }
 
-$reportPath = Join-Path $reportsDir $ReportName
+$reportBaseName = [System.IO.Path]::GetFileName($ReportName)
+$reportPath = Join-Path $reportsDir $reportBaseName
 $iniPath = Join-Path $requestsDir "backtest-$stamp.ini"
+$testSpreadValue = if ($Spread -eq "Current") { "0" } else { $Spread }
 
 $lines = @(
-    "[TestConfiguration]",
-    "Expert=$Expert",
-    "Symbol=$Symbol",
-    "Period=$Period",
-    "Model=$Model",
-    "Spread=$Spread",
-    "FromDate=$FromDate",
-    "ToDate=$ToDate",
-    "Deposit=$Deposit",
-    "Currency=$Currency",
-    "Leverage=$Leverage",
-    "Optimization=0",
-    "Visual=0",
-    "ReplaceReport=1",
-    "ShutdownTerminal=$([int][bool]$ShutdownTerminal.IsPresent)",
-    "Report=$reportPath"
+    "; MT4 startup/test configuration",
+    "Profile=robibacktest",
+    "ExpertsEnable=true",
+    "ExpertsDllImport=true",
+    "ExpertsExpImport=true",
+    "ExpertsTrades=true",
+    "TestExpert=$Expert",
+    "TestSymbol=$Symbol",
+    "TestPeriod=$Period",
+    "TestModel=$Model",
+    "TestSpread=$testSpreadValue",
+    "TestOptimization=false",
+    "TestDateEnable=true",
+    "TestFromDate=$FromDate",
+    "TestToDate=$ToDate",
+    "TestVisualEnable=false",
+    "TestReport=reports\\$reportBaseName",
+    "TestReplaceReport=true",
+    "TestShutdownTerminal=$(([bool]$ShutdownTerminal.IsPresent).ToString().ToLower())"
 )
 
 if (-not [string]::IsNullOrWhiteSpace($SetFile)) {
-    $lines += "ExpertParameters=$SetFile"
+    $lines += "TestExpertParameters=$SetFile"
 }
 
 Set-Content -Path $iniPath -Value $lines -Encoding ASCII
@@ -88,7 +93,7 @@ Write-Host "Starting MT4 backtest"
 Write-Host "INI     : $iniPath"
 Write-Host "Report  : $reportPath"
 
-$terminalArgs = @("/config:$iniPath")
+$terminalArgs = @($iniPath)
 
 Start-Process -FilePath $terminal `
     -ArgumentList $terminalArgs `
