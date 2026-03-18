@@ -27,6 +27,8 @@ input double MinSlopeATR = 0.05;
 input bool RequirePriceOnEntrySide = true;
 input double MinBodyATR = 0.20;
 input double MinBreakoutATR = 0.05;
+input double MaxEntryDistanceFromEMAATR = 0.60;
+input double MaxWickToBodyRatio = 1.80;
 input int SignalLookbackBars = 2;
 input int CooldownBarsAfterExit = 2;
 input bool UseVolatilityRegimeFilter = true;
@@ -262,19 +264,24 @@ bool BullPullbackSignal()
    double emaFast = iMA(Symbol(), EntryTF, FastEMA, 0, MODE_EMA, PRICE_CLOSE, 1);
    double atr = GetATR(EntryTF, 1);
    double low1 = iLow(Symbol(), EntryTF, 1);
+   double high1 = iHigh(Symbol(), EntryTF, 1);
    double close1 = iClose(Symbol(), EntryTF, 1);
    double open1 = iOpen(Symbol(), EntryTF, 1);
    double high2 = iHigh(Symbol(), EntryTF, SignalLookbackBars);
    double body = CandleBody(EntryTF, 1);
+   double upperWick = high1 - MathMax(open1, close1);
+   double distanceFromEMA = MathAbs(close1 - emaFast);
    bool pullbackNearEMA = (MathAbs(low1 - emaFast) <= atr * PullbackToleranceATR) || (low1 <= emaFast);
    bool bullishClose = close1 > open1;
    bool closeAboveEMA = close1 > emaFast;
    bool bodyStrongEnough = (atr > 0 && body >= atr * MinBodyATR);
    bool breakout = close1 > (high2 + atr * MinBreakoutATR);
+   bool notOverextended = (atr <= 0 || distanceFromEMA <= atr * MaxEntryDistanceFromEMAATR);
+   bool wickAcceptable = (body <= 0 || upperWick <= body * MaxWickToBodyRatio);
 
    if(UseCandleConfirmation)
-      return (pullbackNearEMA && bullishClose && bodyStrongEnough && breakout && (!RequirePriceOnEntrySide || closeAboveEMA));
-   return (pullbackNearEMA && breakout && (!RequirePriceOnEntrySide || closeAboveEMA));
+      return (pullbackNearEMA && bullishClose && bodyStrongEnough && breakout && wickAcceptable && notOverextended && (!RequirePriceOnEntrySide || closeAboveEMA));
+   return (pullbackNearEMA && breakout && wickAcceptable && notOverextended && (!RequirePriceOnEntrySide || closeAboveEMA));
 }
 
 bool BearPullbackSignal()
@@ -282,19 +289,24 @@ bool BearPullbackSignal()
    double emaFast = iMA(Symbol(), EntryTF, FastEMA, 0, MODE_EMA, PRICE_CLOSE, 1);
    double atr = GetATR(EntryTF, 1);
    double high1 = iHigh(Symbol(), EntryTF, 1);
+   double low1 = iLow(Symbol(), EntryTF, 1);
    double close1 = iClose(Symbol(), EntryTF, 1);
    double open1 = iOpen(Symbol(), EntryTF, 1);
    double low2 = iLow(Symbol(), EntryTF, SignalLookbackBars);
    double body = CandleBody(EntryTF, 1);
+   double lowerWick = MathMin(open1, close1) - low1;
+   double distanceFromEMA = MathAbs(close1 - emaFast);
    bool pullbackNearEMA = (MathAbs(high1 - emaFast) <= atr * PullbackToleranceATR) || (high1 >= emaFast);
    bool bearishClose = close1 < open1;
    bool closeBelowEMA = close1 < emaFast;
    bool bodyStrongEnough = (atr > 0 && body >= atr * MinBodyATR);
    bool breakdown = close1 < (low2 - atr * MinBreakoutATR);
+   bool notOverextended = (atr <= 0 || distanceFromEMA <= atr * MaxEntryDistanceFromEMAATR);
+   bool wickAcceptable = (body <= 0 || lowerWick <= body * MaxWickToBodyRatio);
 
    if(UseCandleConfirmation)
-      return (pullbackNearEMA && bearishClose && bodyStrongEnough && breakdown && (!RequirePriceOnEntrySide || closeBelowEMA));
-   return (pullbackNearEMA && breakdown && (!RequirePriceOnEntrySide || closeBelowEMA));
+      return (pullbackNearEMA && bearishClose && bodyStrongEnough && breakdown && wickAcceptable && notOverextended && (!RequirePriceOnEntrySide || closeBelowEMA));
+   return (pullbackNearEMA && breakdown && wickAcceptable && notOverextended && (!RequirePriceOnEntrySide || closeBelowEMA));
 }
 
 bool PlaceOrder(int orderType, double lots, double price, double sl, double tp, string comment, color arrowColor)

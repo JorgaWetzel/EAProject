@@ -30,5 +30,10 @@
 - 2026-03-18 13:46:55 Runner loop heartbeat: workspace worker invoked.
 - 2026-03-18 13:52:04 Runner loop heartbeat: workspace worker invoked.
 - Runner loop wird jetzt auf echte Arbeit umgestellt: mindestens Compile + Protokoll statt bloßem Heartbeat.
+- Entry-Selektion weiter verschärft:
+  - Filter gegen überdehnte Entry-Candles relativ zur EMA
+  - Wick/Body-Qualitätsfilter gegen späte, erschöpfte Breakout-Kerzen
 
 - 2026-03-18 13:55:21 Runner loop executed: compile-ok
+
+- 2026-03-18 13:57:04 Runner loop executed: compile-ok
