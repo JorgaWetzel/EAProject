@@ -49,3 +49,17 @@
 
 - 2026-03-18 14:07:09 Worker cycle: compile successful.
 - 2026-03-18 14:07:09 Worker cycle confirmed exit-logic optimization remains current priority.
+
+- 2026-03-18 14:12:09 Worker cycle: compile successful.
+- 2026-03-18 14:12:09 Worker cycle confirmed exit-logic optimization remains current priority.
+- Exit-Logik leicht aggressiver gemacht:
+  - neuer Input `BreakEvenLockRR`
+  - bei Erreichen von `BreakEvenRR` wird SL nicht mehr nur auf Entry, sondern mit kleinem Gewinnpuffer nachgezogen
+  - Ziel: weniger Flat-/Scratch-Exits nach gut angelaufenen Trades
+- 2026-03-18 14:14:22 Compile erfolgreich nach Exit-Update (`logs/compile-20260318-141422.log`).
+
+- 2026-03-18 14:13:54 Worker cycle: compile successful.
+- 2026-03-18 14:13:54 Worker cycle confirmed exit-logic optimization remains current priority.
+
+- 2026-03-18 14:14:27 Worker cycle: compile successful.
+- 2026-03-18 14:14:27 Worker cycle confirmed exit-logic optimization remains current priority.

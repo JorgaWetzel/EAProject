@@ -9,6 +9,7 @@ input int ATRPeriod = 14;
 input double StopATRMult = 1.5;
 input double TakeProfitRR = 2.2;
 input double BreakEvenRR = 1.0;
+input double BreakEvenLockRR = 0.15;
 input double TrailATRMult = 1.2;
 input int Slippage = 30;
 input int MagicNumber = 26031701;
@@ -390,8 +391,8 @@ void ManageTrades()
          double rrNow = (Bid - OrderOpenPrice()) / risk;
          double newSL = OrderStopLoss();
 
-         if(rrNow >= BreakEvenRR && OrderStopLoss() < OrderOpenPrice())
-            newSL = OrderOpenPrice();
+         if(rrNow >= BreakEvenRR && OrderStopLoss() < OrderOpenPrice() + risk * BreakEvenLockRR)
+            newSL = OrderOpenPrice() + risk * BreakEvenLockRR;
 
          double trailSL = NormalizeDouble(Bid - atr * TrailATRMult, Digits);
          if(rrNow > BreakEvenRR && trailSL > newSL)
@@ -410,8 +411,8 @@ void ManageTrades()
          double rrNow = (OrderOpenPrice() - Ask) / risk;
          double newSL = OrderStopLoss();
 
-         if(rrNow >= BreakEvenRR && (OrderStopLoss() > OrderOpenPrice() || OrderStopLoss() == 0))
-            newSL = OrderOpenPrice();
+         if(rrNow >= BreakEvenRR && (OrderStopLoss() > OrderOpenPrice() - risk * BreakEvenLockRR || OrderStopLoss() == 0))
+            newSL = OrderOpenPrice() - risk * BreakEvenLockRR;
 
          double trailSL = NormalizeDouble(Ask + atr * TrailATRMult, Digits);
          if(rrNow > BreakEvenRR && (newSL == 0 || trailSL < newSL))
