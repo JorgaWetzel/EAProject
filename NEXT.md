@@ -2,13 +2,12 @@
 
 ## Next Concrete Steps
 
-1. Exit-Logik weiter konkretisieren: strukturiertes Trailing nach R-Stufen ergänzen.
-2. Danach prüfen, ob Partials im aktuellen EA-/Broker-Setup sinnvoll implementierbar sind.
-3. Danach Time/Session-Selektion prüfen (London/NY sinnvoller eingrenzen).
-4. Backtest-Auswertung anwenden, sobald ein GUI- oder CLI-Report in `reports/` vorliegt.
-5. Tester-Workflow erneut prüfen.
-6. Ergebnisse und neue Hypothesen in WORKLOG.md festhalten.
-7. Runner-Artefakte pflegen: RUNNER.md beachten, worker loop loggen, Commit erzeugen.
+1. Partials im aktuellen Broker-/EA-Setup technisch pruefen: Lotstep, MinLot, Close-Teilmenge und moegliche Fehlerpfade fuer `OrderClose` sauber ableiten.
+2. Danach entscheiden, ob ein Teilverkauf bei `RRStage2` sinnvoll direkt in `XAUUSD_RobiTrendEA.mq4` eingebaut werden soll oder bewusst verworfen wird.
+3. Danach gezielt pruefen, ob der neue EMA-Failure-Exit zu frueh kappt oder Giveback sinnvoll reduziert.
+4. Danach Session-/Zeitfilter fuer London und New York schaerfen.
+5. Danach Reports/Logs aus `reports`, `mql4-logs` und `terminal-journal` gegen die neuen Exit-Regeln auswerten.
+6. Ergebnisse, Blocker und naechste Hypothesen in `WORKLOG.md` und `PLAN.md` festhalten.
 
 ## Rule
-Wenn ein Schritt abgeschlossen ist, diesen Eintrag sofort auf den nächsten konkreten Schritt aktualisieren statt auf den Nutzer zu warten.
+Wenn ein Schritt abgeschlossen ist, diesen Eintrag sofort auf den naechsten konkreten Schritt aktualisieren statt auf den Nutzer zu warten.

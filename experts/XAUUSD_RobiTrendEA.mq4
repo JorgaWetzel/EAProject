@@ -10,6 +10,13 @@ input double StopATRMult = 1.5;
 input double TakeProfitRR = 2.2;
 input double BreakEvenRR = 1.0;
 input double BreakEvenLockRR = 0.15;
+input double RRStage2 = 1.5;
+input double RRStage2LockRR = 0.50;
+input double RRStage3 = 2.0;
+input double RRStage3LockRR = 1.00;
+input double TrailStartRR = 1.5;
+input bool UseExitOnEMAFailure = true;
+input double ExitEMAFailureMinRR = 0.80;
 input double TrailATRMult = 1.2;
 input int Slippage = 30;
 input int MagicNumber = 26031701;
@@ -398,6 +405,73 @@ bool ModifyOrderSL(int ticket, double openPrice, double newSL, double takeProfit
    return true;
 }
 
+bool ExitOrderNow(int ticket, double lots, double closePrice, color arrowColor)
+{
+   bool ok = OrderClose(ticket, lots, closePrice, Slippage, arrowColor);
+   if(!ok)
+   {
+      int err = GetLastError();
+      DebugLog("OrderClose failed. ticket=" + IntegerToString(ticket) + ", err=" + IntegerToString(err));
+      ResetLastError();
+      return false;
+   }
+   DebugLog("Order closed by exit logic. ticket=" + IntegerToString(ticket));
+   return true;
+}
+
+bool BuyEMAFailureExit(double rrNow)
+{
+   if(!UseExitOnEMAFailure || rrNow < ExitEMAFailureMinRR)
+      return false;
+
+   double emaFast = iMA(Symbol(), EntryTF, FastEMA, 0, MODE_EMA, PRICE_CLOSE, 1);
+   double close1 = iClose(Symbol(), EntryTF, 1);
+   double open1 = iOpen(Symbol(), EntryTF, 1);
+   return (close1 < emaFast && close1 < open1);
+}
+
+bool SellEMAFailureExit(double rrNow)
+{
+   if(!UseExitOnEMAFailure || rrNow < ExitEMAFailureMinRR)
+      return false;
+
+   double emaFast = iMA(Symbol(), EntryTF, FastEMA, 0, MODE_EMA, PRICE_CLOSE, 1);
+   double close1 = iClose(Symbol(), EntryTF, 1);
+   double open1 = iOpen(Symbol(), EntryTF, 1);
+   return (close1 > emaFast && close1 > open1);
+}
+
+double BuyLockedSLFromRR(double openPrice, double risk, double rrNow, double currentSL)
+{
+   double newSL = currentSL;
+
+   if(rrNow >= BreakEvenRR)
+      newSL = MathMax(newSL, openPrice + risk * BreakEvenLockRR);
+   if(rrNow >= RRStage2)
+      newSL = MathMax(newSL, openPrice + risk * RRStage2LockRR);
+   if(rrNow >= RRStage3)
+      newSL = MathMax(newSL, openPrice + risk * RRStage3LockRR);
+
+   return NormalizeDouble(newSL, Digits);
+}
+
+double SellLockedSLFromRR(double openPrice, double risk, double rrNow, double currentSL)
+{
+   double newSL = currentSL;
+
+   if(currentSL == 0)
+      newSL = openPrice + risk * 1000;
+
+   if(rrNow >= BreakEvenRR)
+      newSL = MathMin(newSL, openPrice - risk * BreakEvenLockRR);
+   if(rrNow >= RRStage2)
+      newSL = MathMin(newSL, openPrice - risk * RRStage2LockRR);
+   if(rrNow >= RRStage3)
+      newSL = MathMin(newSL, openPrice - risk * RRStage3LockRR);
+
+   return NormalizeDouble(newSL, Digits);
+}
+
 void ManageTrades()
 {
    double atr = GetATR(EntryTF, 1);
@@ -414,13 +488,10 @@ void ManageTrades()
          double risk = OrderOpenPrice() - OrderStopLoss();
          if(risk <= 0) continue;
          double rrNow = (Bid - OrderOpenPrice()) / risk;
-         double newSL = OrderStopLoss();
-
-         if(rrNow >= BreakEvenRR && OrderStopLoss() < OrderOpenPrice() + risk * BreakEvenLockRR)
-            newSL = OrderOpenPrice() + risk * BreakEvenLockRR;
+         double newSL = BuyLockedSLFromRR(OrderOpenPrice(), risk, rrNow, OrderStopLoss());
 
          double trailSL = NormalizeDouble(Bid - atr * TrailATRMult, Digits);
-         if(rrNow > BreakEvenRR && trailSL > newSL)
+         if(rrNow >= TrailStartRR && trailSL > newSL)
             newSL = trailSL;
 
          if(Bid - newSL < minStopDistance)
@@ -434,13 +505,10 @@ void ManageTrades()
          double risk = OrderStopLoss() - OrderOpenPrice();
          if(risk <= 0) continue;
          double rrNow = (OrderOpenPrice() - Ask) / risk;
-         double newSL = OrderStopLoss();
-
-         if(rrNow >= BreakEvenRR && (OrderStopLoss() > OrderOpenPrice() - risk * BreakEvenLockRR || OrderStopLoss() == 0))
-            newSL = OrderOpenPrice() - risk * BreakEvenLockRR;
+         double newSL = SellLockedSLFromRR(OrderOpenPrice(), risk, rrNow, OrderStopLoss());
 
          double trailSL = NormalizeDouble(Ask + atr * TrailATRMult, Digits);
-         if(rrNow > BreakEvenRR && (newSL == 0 || trailSL < newSL))
+         if(rrNow >= TrailStartRR && trailSL < newSL)
             newSL = trailSL;
 
          if(newSL - Ask < minStopDistance)

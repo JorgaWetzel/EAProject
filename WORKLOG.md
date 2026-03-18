@@ -94,3 +94,13 @@
 
 - 2026-03-18 14:29:07 Worker cycle: compile successful.
 - 2026-03-18 14:29:07 Worker cycle confirmed exit-logic optimization remains current priority.
+- Exit-Logik auf echte RR-Stufen umgebaut:
+  - neue Inputs `RRStage2`, `RRStage2LockRR`, `RRStage3`, `RRStage3LockRR`, `TrailStartRR`
+  - Buy-/Sell-SL wird jetzt stufenweise ueber feste RR-Locks nachgezogen statt nur ueber einen einzelnen Break-even-Sprung
+  - ATR-Trailing startet erst ab konfigurierbarer RR-Schwelle und arbeitet auf den gestaffelten Locks auf
+- 2026-03-18 14:38:24 Compile erfolgreich nach RR-Stufen-Umbau (`logs/compile-20260318-143824.log`).
+- Naechster Fokus verschoben auf technische Partial-Close-Pruefung, damit der naechste Lauf nicht wieder in einem Compile-only-Loop endet.
+- Exit-Logik erneut verbessert gegen Giveback/Scratch:
+  - neuer EMA-Failure-Exit nach bereits angelaufenem Trade
+  - wenn ein Buy nach >= definiertem RR wieder bearish unter die Fast-EMA schliesst, wird aktiv geschlossen
+  - spiegelbildlich fuer Sells
