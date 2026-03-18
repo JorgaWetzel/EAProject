@@ -171,4 +171,17 @@
   - Nettoprofit -9.84, Profitfaktor 0.73, Expected Payoff -0.98, 10 Trades, 50% Winrate
   - Auffaellig: 0 Sell-Trades, nur Buy-Entries; durchschnittlicher Verlierer (-7.41) groesser als durchschnittlicher Gewinner (5.44)
   - Schlussfolgerung: aktuelles Kernproblem ist nicht Trefferquote, sondern asymmetrische Trade-Verteilung + zu schwache Monetarisierung der Gewinner.
+- 2026-03-18 19:10 Log-Analyse zum Q1-2025-Report abgeschlossen:
+  - `tester\logs\20260318.log` verzeichnet an den Markten, in denen `bearTrend=1`/`bearSignal=1` während des Tests auftauchen (z.B. 2025.03.10 11:15 UTC, 2025.03.24 10:15 UTC), consistent die Debugzeile "Volatility regime blocked trade. ATR ratio=0.78, allowed=0.85-1.80".
+  - Damit bleibt jede potentielle Short-Entscheidung in der Praxis ausgehebelt; die Null-Sell-Statistik im Report ist Folge des zu restriktiven `MinATRRatioToBaseline`.
+  - Naechster aktiver Schritt: fuer die Gewinner-Monetarisierung planen wir gleichzeitig, wie wir den Volatility-Gate-Threshold bzw. eine Richtungsdifferenzierung fuer den Short-Arm auflösen, damit echte Bear-Momente nicht dauerhaft blockiert werden.
 - 2026-03-18 19:06:34 Compile erfolgreich nach Partial-Threshold-Logging (`logs/compile-20260318-190634.log`).
+- 2026-03-18 19:10:55 Winner-Monetarisierung: dynamische TakeProfit-Erweiterung bei RR>=2.3 auf ~3.5RR ergänzt.
+  - Neue Helper `ModifyOrderTP` und `TryExtendWinnerTakeProfit` sowie ergänzender OnInit-Log wurden eingefügt und ManageTrades hook installiert.
+  - PLAN.md/NEXT.md bringen den Fokus jetzt auf EMA-Failure-Giveback und nachfolgende Schritte.
+  - Kompiliert via `logs/compile-20260318-191055.log`.
+- 2026-03-18 19:15:45 EMA-Failure-Exit-Telemetrie verbessert: BarsSinceEntry()-Helper eingebaut und der Debug-Log meldet jetzt `barsSinceEntry`/`emaDelta` vor dem exit; kompiliert via `logs/compile-20260318-191545.log`.
+- 2026-03-18 19:15:52 Backtest `backtest-20260318-191552` gestartet, um die neue Telemetrie zu sammeln; MT4 `terminal.exe` läuft noch, Testergebnis und Reports sind daher noch ausstehend.
+- 2026-03-18 19:22:10 Testerlog-Check: tester/logs/20260318.log liefert bei jeder bearTrend=1/ bearSignal=1 weiterhin den Volatility regime blocked trade-Eintrag mit ATR ratio 0.69-0.82; das bestaetigt, dass die bisherige 0.85-Schwelle allen Short-Trades den Zugang verwehrt.
+- 2026-03-18 19:25:32 Code-Update: XAUUSD_RobiTrendEA.mq4 bekommt MinATRRatioToBaselineBear, CaptureVolatilityRatio() plus VolatilityRegimeOKForDirection() und ruft die Richtlinien innerhalb der Entry-Logik pro Richtung auf; anschliessend kompiliert (siehe logs/compile-20260318-192532.log). 
+- 2026-03-18 19:34:13 Backtest `backtest-20260318-193413` gestartet, um neue EMA-Failure-Telemetriedaten (barsSinceEntry, emaDelta) zu sammeln und `MinATRRatioToBaselineBear` zu testen.

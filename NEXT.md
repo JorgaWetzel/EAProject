@@ -2,11 +2,10 @@
 
 ## Next Concrete Steps
 
-1. Gewinner-Monetarisierung verbessern: durchschnittlicher Gewinn (5.44) liegt unter durchschnittlichem Verlust (-7.41), also Exit-/TP-/Lock-Logik fuer Gewinner nachziehen.
-2. Danach entscheiden, ob der EMA-Failure-Exit zu frueh kappt oder Giveback sinnvoll reduziert.
-3. Danach ueber Partials nur ab ausreichend grosser Ordergroesse entscheiden und erst dann ggf. `OrderClose`-Schutzlogik bei `RRStage2` aktivieren.
-4. Danach anhand echter Laufzeitdaten pruefen, ob das London-/New-York-Fenster weiter enger oder symbol-/wochentagsspezifisch werden muss.
-5. Weitere Reports/Logs aus `reports`, `tester\logs`, `mql4-logs` und `terminal-journal` systematisch mit dem Parser abgleichen.
+1. Die Ergebnisse des neuen Backtests `backtest-20260318-193413` abwarten und die instrumentierten EMA-Failure-Logdaten (barsSinceEntry, emaDelta, directional Volatility Ratio) analysieren, um den Exit-Minimumwert und die Short-Attribut-Schwelle zu bestätigen.
+2. Gewinner-Monetarisierung prüfen: die dynamische Take-Profit-Erweiterung ab RR>=2.3 sowie `TryExtendWinnerTakeProfit` im Log nachvollziehen und bei Bedarf `TrailStartRR`/`RRStage3` neu skalieren.
+3. Sobald der Backtest durch ist, Tester-Logs und `reports` mit dem Parser gegen die neuen Telemetrie-Ausgaben abgleichen und daraus eventuelle Anpassungen an `MinATRRatioToBaselineBear`/`MinATRRatioToBaseline` ableiten.
+4. Den Runner-/Tester-Workflow im Blick behalten: `scripts\ea-worker-loop.ps1` soll bei unverändertem Source weiterhin auf Runtime-Inspektion umschalten, die Ergebnisse ins `logs`-Verzeichnis schreiben und `NEXT.md`/`WORKLOG.md` dokumentieren.
 
 ## Rule
 Wenn ein Schritt abgeschlossen ist, diesen Eintrag sofort auf den naechsten konkreten Schritt aktualisieren statt auf den Nutzer zu warten.
