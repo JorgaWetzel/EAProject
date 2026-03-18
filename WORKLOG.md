@@ -1,0 +1,21 @@
+# WORKLOG.md
+
+## 2026-03-18
+
+- Workspace und MT4-Umgebung gesichtet.
+- Compile-Workflow repariert (`Invoke-MT4Compile.ps1`).
+- Backtest-Startpfad untersucht und mehrfach eingegrenzt.
+- Portable-Profil-Problem in MT4-Startlogik beseitigt.
+- `XAUUSD_RobiTrendEA` deutlich verschärft:
+  - stärkerer Trendfilter
+  - EMA-Gap-/Slope-Filter
+  - stärkere Candle-/Breakout-Qualitätsfilter
+  - Cooldown nach Trades
+  - robusteres SL-/Trailing-Handling
+- Baseline-Preset `presets/XAUUSD_RobiTrendEA_v2_baseline.set` angelegt.
+
+## Current Assessment
+
+- Codebasis ist besser als der ursprüngliche Prototyp.
+- Profitabilität ist noch nicht bewiesen.
+- Nächster Fokus: weitere inhaltliche Verbesserung + belastbarer Arbeits-/Testloop.
