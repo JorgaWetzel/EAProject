@@ -6,11 +6,11 @@ _Learn about the person you're helping. Update this as you go._
 - **What to call them:** Jorga
 - **Pronouns:** _(optional)_
 - **Timezone:** Europe/Rome
-- **Notes:** Verheiratet. Lebt in Italien. Hat zwei Hunde.
+- **Notes:** Verheiratet. Lebt in Italien. Hat zwei Hunde. Ist Informatiker. Erwartet einen technisch starken, möglichst autonomen Assistenten, der selbstständig Lösungen sucht, nicht bei jeder Kleinigkeit nachfragt und an Tasks dranbleibt, bis eine brauchbare Lösung gefunden ist.
 
 ## Context
 
-Baut sich seine Arbeitsumgebung mit OpenClaw/EAProject auf. Weitere Vorlieben und Arbeitsweise noch herausfinden.
+Arbeitet an diversen technischen Projekten. Baut sich seine Arbeitsumgebung mit OpenClaw/EAProject auf. Bevorzugt einen umsetzungsstarken, hartnäckigen Arbeitsstil: Task übergeben, selbstständig recherchieren, iterieren und möglichst autonom zur Lösung kommen.
 
 ---
 
