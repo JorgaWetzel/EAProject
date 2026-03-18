@@ -1,4 +1,4 @@
-# WORKLOG.md
+﻿# WORKLOG.md
 
 ## 2026-03-18
 
@@ -187,5 +187,16 @@
 - 2026-03-18 19:34:13 Backtest `backtest-20260318-193413` gestartet, um neue EMA-Failure-Telemetriedaten (barsSinceEntry, emaDelta) zu sammeln und `MinATRRatioToBaselineBear` zu testen.
 - 2026-03-18 19:47:00 Testerlog-Analyse des neuen Laufs: tester/logs/20260318.log dokumentiert #8 (buy 0.01) am 2025.03.27 16:15, #9 am 2025.03.28 13:15 und den EMA-Failure-Exit bei rr=0.80, barsSinceEntry=10, emaDelta=0.0263; die Volatility regime blocked trade-Logs bleiben bei ATR ratio=0.85-0.82 aktiv und reports/StrategyTester.summary.json liefert weiterhin nur null-Werte, weshalb wir vorerst auf die Testerlogs setzen.
 - 2026-03-18 19:52:34 Telemetrie-Check (Trade #9, rr=0.80, barsSinceEntry=10, emaDelta=0.0263) verfeinert die EMA-Failure-Exit-Parameter; MinRRForEMAFailure=0.90, MinBarsForExit=12 und MinEMADelta=0.03 werden nun in BuildFingerprint() protokolliert und ManageTrades() prueft sie, bevor ExitOrderNow() ausgelost wird. Code kompiliert via logs/compile-20260318-195558.log.
+- 2026-03-18 20:06:12 Testworkflow stabilisiert: `scripts/Parse-MT4Report.ps1` liest MT4-Reports mit Windows-1252-Encoding, wertet jede `<td>`-Zelle aus und füllt `reports/StrategyTester.summary.json` diesmal mit echten Kennzahlen (Netto, Profitfaktor, Drawdowns, Tradecounts), als zuverlässige Grundlage für die nächste Analyse.
 - 2026-03-18 19:58:00 Testerlog-Analyse zur laufenden Backtest-Simulation belegt: tester/logs/20260318.log liefert den neuen Eintrag  EMA failure exit triggered for buy mit barsSinceEntry=10, emaDelta=0.0263, also ist die Telemetrie verfuegbar. Die Volatility-Regime-Logs bleiben bei ATR ratio 0.78-0.82, daher bleibt der Short-Arm gesperrt.
 - 2026-03-18 20:00:12 Winner-Monetarisierung validiert: tester/logs/20260318.log zeigt (line 392984 ff.) beim Laufstart Winner TP extension active: triggerRR=2.30, targetRR=3.50, also ist die Take-Profit-Erweiterung per ModifyOrderTP/TryExtendWinnerTakeProfit aktiviert und sichtbar (noch keine weiteren Trades triggern die Erweiterung bei diesem Durchlauf). Die Telemetrie-Zeile Partial close disabled: order >= 0.02 lots belegt, dass Partial/Threshold-Logik ebenfalls geloggt wird.
+- 2026-03-18 20:12:34 Asymmetrie analysiert: `reports/StrategyTester.summary.json` liefert 10 Longs, 0 Shorts, Profitfaktor 0.73 und MaxDD 3.53 %, und `tester/logs/20260318.log` bestätigt keine `short`-Hits, sodass die Short-Freigabe als aktuelles Monetarisierungs-Problem klarer umrissen ist.
+- 2026-03-18 20:15:03 PLAN.md/NEXT.md aktualisiert, um diese Asymmetrie als neue Aufgabe zu verankern, die Short-Arm-Hypothese zu konkretisieren und den Testplan für die Short-Reaktivierung vorzubereiten.
+
+- 2026-03-18 20:35:10 Asymmetrie/Short-Arm-Hypothese in reports/ShortArmHypothesis.md dokumentiert (Statistiken aus reports/StrategyTester.summary.json und tester/logs/20260318.log).
+- 2026-03-18 20:35:10 PLAN.md und NEXT.md auf direction-specific Volatility/EMA-Failure/Backtest-Aufgaben gebracht, damit der nÃ¤chste Loop gleich in Code + Backtest Ã¼bergeht.
+
+- 2026-03-18 20:18:40 Richtungsspezifisches Volatility-Gating umgesetzt: BearATRRelaxation senkt die Bear-MinATR-HÃ¼rde weiter, und VolatilityRegimeOKForDirection() loggt erlaubte und blockierte Bear-Signale mit Ratio und Relaxation.
+- 2026-03-18 20:19:51 Compile erfolgreich (logs/compile-20260318-201951.log). NEXT.md fokussiert nun auf Short-spezifische EMA-Failure-Schwellen und den geplanten M15-Backtest.
+- 2026-03-18 20:23:50 Direction-specific EMA-Failure thresholds for shorts implemented (MinRR=0.80, MinBars=10, MinDelta=0.025) and logged in BuildFingerprint; compile success logged in logs/compile-20260318-202350.log.
+- 2026-03-18 20:04:30 Testerlog-Analyse erweitert: 	ester/logs/20260318.log zeigt auf Zeile 392984 (laufstart) + 398723, dass Winner TP extension active: triggerRR=2.30, targetRR=3.50 geloggt wird, also ist die doppelte Take-Profit-Erweiterung pro ModifyOrderTP/TryExtendWinnerTakeProfit tatsächlich aktiv; Partial-Log Partial close disabled: order >= 0.02 lots läuft gleichzeitig mit der Runner-Initialisierung.
