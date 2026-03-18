@@ -114,15 +114,36 @@ double GetATR(int tf, int shift)
    return iATR(Symbol(), tf, ATRPeriod, shift);
 }
 
+bool IsLotStepAligned(double lots)
+{
+   double lotStep = MarketInfo(Symbol(), MODE_LOTSTEP);
+   if(lotStep <= 0)
+      return false;
+   double normalizedSteps = MathRound(lots / lotStep);
+   double rebuilt = normalizedSteps * lotStep;
+   return (MathAbs(rebuilt - lots) <= 0.00001);
+}
+
 bool IsPartialCloseLotValid(double closeLots)
 {
    double minLot = MarketInfo(Symbol(), MODE_MINLOT);
-   double lotStep = MarketInfo(Symbol(), MODE_LOTSTEP);
    if(closeLots < minLot)
       return false;
-   double normalizedSteps = MathRound(closeLots / lotStep);
-   double rebuilt = normalizedSteps * lotStep;
-   return (MathAbs(rebuilt - closeLots) <= 0.00001);
+   return IsLotStepAligned(closeLots);
+}
+
+bool CanPartialCloseLots(double orderLots, double closeLots)
+{
+   double minLot = MarketInfo(Symbol(), MODE_MINLOT);
+   double remainingLots = NormalizeLot(orderLots - closeLots);
+
+   if(!IsPartialCloseLotValid(closeLots))
+      return false;
+   if(remainingLots < minLot)
+      return false;
+   if(!IsLotStepAligned(remainingLots))
+      return false;
+   return true;
 }
 
 bool HasOpenPositionCommentTag(string tag)

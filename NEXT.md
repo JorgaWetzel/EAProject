@@ -2,8 +2,8 @@
 
 ## Next Concrete Steps
 
-1. Partials im aktuellen Broker-/EA-Setup technisch pruefen: Lotstep, MinLot, Close-Teilmenge und moegliche Fehlerpfade fuer `OrderClose` sauber ableiten.
-2. Danach entscheiden, ob ein Teilverkauf bei `RRStage2` sinnvoll direkt in `XAUUSD_RobiTrendEA.mq4` eingebaut werden soll oder bewusst verworfen wird.
+1. Entscheiden, ob Partials im aktuellen Setup nur ab ausreichend grosser Ordergroesse aktiviert werden oder bewusst deaktiviert bleiben.
+2. Falls Aktivierung sinnvoll ist: saubere Mindestgroessen- und `OrderClose`-Schutzlogik bei `RRStage2` einbauen.
 3. Danach gezielt pruefen, ob der neue EMA-Failure-Exit zu frueh kappt oder Giveback sinnvoll reduziert.
 4. Danach Session-/Zeitfilter fuer London und New York schaerfen.
 5. Danach Reports/Logs aus `reports`, `mql4-logs` und `terminal-journal` gegen die neuen Exit-Regeln auswerten.

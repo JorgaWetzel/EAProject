@@ -104,3 +104,9 @@
   - neuer EMA-Failure-Exit nach bereits angelaufenem Trade
   - wenn ein Buy nach >= definiertem RR wieder bearish unter die Fast-EMA schliesst, wird aktiv geschlossen
   - spiegelbildlich fuer Sells
+- Technical check fuer Partials durchgefuehrt:
+  - reale Journal-Eintraege zeigen weiter haeufige 0.01-Lot-Starts im aktuellen Setup
+  - damit ist ein klassischer 50%-Teilverkauf meist nicht broker-faehig, weil Schliess- oder Restmenge unter `MODE_MINLOT` fallen wuerde
+  - in `XAUUSD_RobiTrendEA.mq4` wurden deshalb saubere Broker-Helfer fuer Lotstep-/Restmengen-Pruefung ergaenzt (`IsLotStepAligned`, `CanPartialCloseLots`)
+  - aktiver Partial-Close wurde bewusst noch nicht freigeschaltet, bis die Mindestgroessen-Entscheidung sauber getroffen ist
+- 2026-03-18 14:45:49 Compile erfolgreich nach Partial-Feasibility-Absicherung (`logs/compile-20260318-144549.log`).
