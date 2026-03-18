@@ -7,18 +7,20 @@
 - [x] Exit-Logik von einfachem Break-even/Lock auf klar definierte R-Stufen mit nachvollziehbarem Trailing ausbauen.
 - [x] Zusaetzlichen EMA-Failure-Exit gegen Giveback nach bereits angelaufenem Trade einbauen.
 - [x] Pruefen, ob Partials im aktuellen EA- und Broker-Setup sinnvoll und technisch sauber machbar sind.
-- [ ] Entscheiden, ob Partials wegen haeufiger 0.01-Lot-Starts standardmaessig deaktiviert bleiben oder erst ab ausreichend grosser Ordergroesse aktiviert werden.
+- [x] Entscheiden, ob Partials wegen haeufiger 0.01-Lot-Starts standardmaessig deaktiviert bleiben oder erst ab ausreichend grosser Ordergroesse aktiviert werden (Ergebnis: `AllowPartialClose=false`, Threshold = minLot * `PartialLotMultiplier`).
 - [ ] Reale Logs und Reports systematisch gegen die jetzt tatsaechlich aktive EMA-Failure-Exit-Logik auswerten.
 - [x] Profil-/Chart-Anbindungsblocker der laufenden MT4-Instanz fuer `XAUUSD_RobiTrendEA` reproduzierbar pruefen und dokumentieren.
 - [x] Broker-Mindestdistanz/Freeze-Level im SL-Management beruecksichtigen, nachdem reale Journal-Logs `Invalid S/L or T/P` bei Sell-Updates gezeigt haben.
 - [x] Session-/Zeitfilter fuer London- und New-York-Phasen einschaerfen.
 - [ ] Testworkflow weiter stabilisieren, damit neue Staende schneller verifiziert werden koennen.
+- [ ] Bear-Entry/Regime-Gate analysieren: `tester/logs/20260318.log` protokolliert bei jedem `bearTrend=1`/`bearSignal=1` die Meldung "Volatility regime blocked trade. ATR ratio=0.78, allowed=0.85-1.80"; dadurch bleiben kurzfristig alle Short-Einstiege stumm. Entscheiden, ob wir `MinATRRatioToBaseline` fuer die Short-Seite absenken oder dynamisch auf eine bearische Handelserlaubnis umschalten.
 
 ### Letzte Erkenntnis
 
 - `experts/XAUUSD_RobiTrendEA.mq4` nutzt jetzt echte RR-Stufen (`BreakEvenRR`, `RRStage2`, `RRStage3`, `TrailStartRR`) statt eines einzelnen Break-even-Schalters.
 - Reale Journal-Eintraege zeigen weiterhin haeufige Starts mit 0.01 Lot; ein klassischer 50%-Partial waere dort ungueltig, weil Schliess- oder Restmenge unter `MODE_MINLOT` fallen.
 - Deshalb wurden broker-saubere Helfer fuer Partial-Faehigkeit eingebaut (`IsLotStepAligned`, `CanPartialCloseLots`), aber noch kein aktiver Teilverkauf freigeschaltet.
+- `AllowPartialClose` bleibt vorlaeufig `false`; der Threshold (`partialActivationLot`) ergibt sich aus `MODE_MINLOT * PartialLotMultiplier` und wird zusammen mit dem Allow-Flag in `OnInit()` geloggt. Sobald `terminal-journal.log` echte Orders oberhalb dieses Schwellenwerts zeigt, kann die Aktivierung erneut bewertet werden.
 - Terminal-Journal `terminal-journal/20260318.log` zeigt zusaetzlich einen echten Brokerfehler beim Sell-SL-Update (`Invalid S/L or T/P` um 07:54:09); das SL-Management muss daher `MODE_STOPLEVEL` und `MODE_FREEZELEVEL` konservativer beruecksichtigen.
 - Reports fehlen aktuell weiterhin (`reports` enthaelt 0 Dateien), und in `mql4-logs/20260318.log` liegen bislang keine `[RobiTrendEA]`-Debugzeilen fuer den neu gefixten EMA-Failure-Exit vor.
 - Der frisch kompilierte `XAUUSD_RobiTrendEA.ex4` wird korrekt sowohl in `C:\EAProject\experts` als auch im echten MT4-Datenpfad `C:\Users\JorgaWetzel\AppData\Roaming\MetaQuotes\Terminal\A742C20D3CB9E226FCACC967FB1262C8\MQL4\Experts` aktualisiert (gleiche Dateigroesse und gleicher Zeitstempel nach Compile).

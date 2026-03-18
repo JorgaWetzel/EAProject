@@ -104,6 +104,11 @@
   - neuer EMA-Failure-Exit nach bereits angelaufenem Trade
   - wenn ein Buy nach >= definiertem RR wieder bearish unter die Fast-EMA schliesst, wird aktiv geschlossen
   - spiegelbildlich fuer Sells
+- Bear-Entry-/Trendpfad fuer Q1-2025 getestet (reports/StrategyTester.htm):
+  - Testergebnis zeigt 10 Buy-, 0 Sell-Trades (buy winrate 50%, average profit 5.44, average loss -7.41).
+  - Der Chartverlauf bleibt in den Testperioden durchgehend bullish (2724 → 3076), daher ist `BearTrend()` selten true (Fast-EMA nie dauerhaft unter Slow-EMA, Close meist > Fast, & 
+    `MinEMAGap/MinSlopeATR` erfordern einen ausgepraegten Downmove).
+  - Ohne einen echten Abwaertstrend werden die symmetrischen `BearTrend`/`BearPullbackSignal`-Pfadbedingungen nie gleichzeitig erfuellt, deshalb keine Sell-Eintritte.
 - Technical check fuer Partials durchgefuehrt:
   - reale Journal-Eintraege zeigen weiter haeufige 0.01-Lot-Starts im aktuellen Setup
   - damit ist ein klassischer 50%-Teilverkauf meist nicht broker-faehig, weil Schliess- oder Restmenge unter `MODE_MINLOT` fallen wuerde
@@ -166,3 +171,4 @@
   - Nettoprofit -9.84, Profitfaktor 0.73, Expected Payoff -0.98, 10 Trades, 50% Winrate
   - Auffaellig: 0 Sell-Trades, nur Buy-Entries; durchschnittlicher Verlierer (-7.41) groesser als durchschnittlicher Gewinner (5.44)
   - Schlussfolgerung: aktuelles Kernproblem ist nicht Trefferquote, sondern asymmetrische Trade-Verteilung + zu schwache Monetarisierung der Gewinner.
+- 2026-03-18 19:06:34 Compile erfolgreich nach Partial-Threshold-Logging (`logs/compile-20260318-190634.log`).

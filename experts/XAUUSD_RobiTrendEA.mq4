@@ -1,5 +1,7 @@
 #property strict
 
+#define EA_BUILD_TAG "2026-03-18_1502-live-verify"
+
 input double RiskPercent = 0.50;
 input int FastEMA = 20;
 input int SlowEMA = 50;
@@ -15,6 +17,8 @@ input double RRStage2LockRR = 0.50;
 input double RRStage3 = 2.0;
 input double RRStage3LockRR = 1.00;
 input double TrailStartRR = 1.5;
+input bool AllowPartialClose = false;
+input double PartialLotMultiplier = 2.0;
 input bool UseExitOnEMAFailure = true;
 input double ExitEMAFailureMinRR = 0.80;
 input double TrailATRMult = 1.2;
@@ -22,8 +26,17 @@ input int Slippage = 30;
 input int MagicNumber = 26031701;
 input bool OneTradeAtATime = true;
 input bool UseSessionFilter = true;
+input bool UseSplitSessionWindows = true;
 input int SessionStartHourUTC = 7;
 input int SessionEndHourUTC = 17;
+input bool UseLondonSession = true;
+input int LondonSessionStartHourUTC = 7;
+input int LondonSessionEndHourUTC = 11;
+input bool UseNewYorkSession = true;
+input int NewYorkSessionStartHourUTC = 12;
+input int NewYorkSessionEndHourUTC = 17;
+input bool AvoidFridayLateSession = true;
+input int FridaySessionCutoffHourUTC = 16;
 input bool UseSpreadFilter = true;
 input double MaxSpreadPoints = 450;
 input bool UseCandleConfirmation = true;
@@ -50,6 +63,8 @@ input bool EnableDebugLogs = true;
 
 static datetime lastBarTime = 0;
 static datetime lastClosedTradeTime = 0;
+static double partialActivationLot = 0;
+static bool startupContextLogged = false;
 
 void DebugLog(string message)
 {
@@ -57,10 +72,45 @@ void DebugLog(string message)
       Print("[RobiTrendEA] ", message);
 }
 
+string BuildFingerprint()
+{
+   string sessionDescriptor = "sessionUTC=" + IntegerToString(SessionStartHourUTC) + "-" + IntegerToString(SessionEndHourUTC);
+   if(UseSplitSessionWindows)
+   {
+      sessionDescriptor = "sessionSplit="
+         + IntegerToString(UseLondonSession) + ":" + IntegerToString(LondonSessionStartHourUTC) + "-" + IntegerToString(LondonSessionEndHourUTC)
+         + "," + IntegerToString(UseNewYorkSession) + ":" + IntegerToString(NewYorkSessionStartHourUTC) + "-" + IntegerToString(NewYorkSessionEndHourUTC)
+         + ",friCutoff=" + IntegerToString(AvoidFridayLateSession) + ":" + IntegerToString(FridaySessionCutoffHourUTC);
+   }
+
+   return "build=" + EA_BUILD_TAG
+      + ", symbol=" + Symbol()
+      + ", trendTF=" + IntegerToString(TrendTF)
+      + ", entryTF=" + IntegerToString(EntryTF)
+      + ", magic=" + IntegerToString(MagicNumber)
+      + ", " + sessionDescriptor
+      + ", emaFailure=" + IntegerToString(UseExitOnEMAFailure)
+      + ", emaFailureMinRR=" + DoubleToStr(ExitEMAFailureMinRR, 2);
+}
+
 int OnInit()
 {
    lastBarTime = iTime(Symbol(), EntryTF, 0);
-   DebugLog("Init complete. Waiting for next new bar before evaluating entries.");
+   startupContextLogged = false;
+
+   double minLot = MarketInfo(Symbol(), MODE_MINLOT);
+   if(minLot > 0)
+      partialActivationLot = NormalizeLot(minLot * PartialLotMultiplier);
+   else
+      partialActivationLot = 0;
+
+   string partialState = AllowPartialClose ? "enabled" : "disabled";
+   if(partialActivationLot > 0)
+      DebugLog("Partial close " + partialState + ": order >= " + DoubleToStr(partialActivationLot, 2) + " lots.");
+   else
+      DebugLog("Partial close " + partialState + ": broker min lot unknown.");
+
+   DebugLog("Init complete. " + BuildFingerprint() + ". Waiting for next new bar before evaluating entries.");
    return(INIT_SUCCEEDED);
 }
 
@@ -75,13 +125,47 @@ bool IsNewBar()
    return false;
 }
 
+bool IsHourInsideWindow(int hourUTC, int startHourUTC, int endHourUTC)
+{
+   if(startHourUTC == endHourUTC)
+      return true;
+   if(startHourUTC < endHourUTC)
+      return (hourUTC >= startHourUTC && hourUTC < endHourUTC);
+   return (hourUTC >= startHourUTC || hourUTC < endHourUTC);
+}
+
+string CurrentSessionLabel()
+{
+   if(!UseSessionFilter)
+      return "disabled";
+
+   datetime nowGMT = TimeGMT();
+   int dayOfWeek = TimeDayOfWeek(nowGMT);
+   int hourUTC = TimeHour(nowGMT);
+
+   if(dayOfWeek == 0 || dayOfWeek == 6)
+      return "weekend";
+   if(AvoidFridayLateSession && dayOfWeek == 5 && hourUTC >= FridaySessionCutoffHourUTC)
+      return "friday-cutoff";
+
+   if(!UseSplitSessionWindows)
+      return IsHourInsideWindow(hourUTC, SessionStartHourUTC, SessionEndHourUTC) ? "legacy" : "closed";
+
+   if(UseLondonSession && IsHourInsideWindow(hourUTC, LondonSessionStartHourUTC, LondonSessionEndHourUTC))
+      return "london";
+   if(UseNewYorkSession && IsHourInsideWindow(hourUTC, NewYorkSessionStartHourUTC, NewYorkSessionEndHourUTC))
+      return "newyork";
+
+   return "closed";
+}
+
 bool InSession()
 {
-   if(!UseSessionFilter) return true;
-   int h = TimeHour(TimeGMT());
-   if(SessionStartHourUTC <= SessionEndHourUTC)
-      return (h >= SessionStartHourUTC && h < SessionEndHourUTC);
-   return (h >= SessionStartHourUTC || h < SessionEndHourUTC);
+   if(!UseSessionFilter)
+      return true;
+
+   string sessionLabel = CurrentSessionLabel();
+   return (sessionLabel == "legacy" || sessionLabel == "london" || sessionLabel == "newyork");
 }
 
 bool SpreadOK()
@@ -114,6 +198,14 @@ double GetATR(int tf, int shift)
    return iATR(Symbol(), tf, ATRPeriod, shift);
 }
 
+double GetBrokerMinStopDistance()
+{
+   double stopLevelPoints = MarketInfo(Symbol(), MODE_STOPLEVEL);
+   double freezeLevelPoints = MarketInfo(Symbol(), MODE_FREEZELEVEL);
+   double bufferPoints = MathMax(stopLevelPoints, freezeLevelPoints) + 10;
+   return bufferPoints * Point;
+}
+
 bool IsLotStepAligned(double lots)
 {
    double lotStep = MarketInfo(Symbol(), MODE_LOTSTEP);
@@ -134,7 +226,20 @@ bool IsPartialCloseLotValid(double closeLots)
 
 bool CanPartialCloseLots(double orderLots, double closeLots)
 {
+   if(!AllowPartialClose)
+      return false;
+
    double minLot = MarketInfo(Symbol(), MODE_MINLOT);
+   if(minLot <= 0)
+      return false;
+
+   double threshold = partialActivationLot;
+   if(threshold <= 0)
+      threshold = NormalizeLot(minLot * PartialLotMultiplier);
+
+   if(NormalizeLot(orderLots) < threshold)
+      return false;
+
    double remainingLots = NormalizeLot(orderLots - closeLots);
 
    if(!IsPartialCloseLotValid(closeLots))
@@ -496,8 +601,7 @@ double SellLockedSLFromRR(double openPrice, double risk, double rrNow, double cu
 void ManageTrades()
 {
    double atr = GetATR(EntryTF, 1);
-   double stopLevelPoints = MarketInfo(Symbol(), MODE_STOPLEVEL);
-   double minStopDistance = stopLevelPoints * Point;
+   double minStopDistance = GetBrokerMinStopDistance();
 
    for(int i=OrdersTotal()-1; i>=0; i--)
    {
@@ -509,12 +613,21 @@ void ManageTrades()
          double risk = OrderOpenPrice() - OrderStopLoss();
          if(risk <= 0) continue;
          double rrNow = (Bid - OrderOpenPrice()) / risk;
+
+         if(BuyEMAFailureExit(rrNow))
+         {
+            DebugLog("EMA failure exit triggered for buy. ticket=" + IntegerToString(OrderTicket()) + ", rr=" + DoubleToStr(rrNow, 2));
+            if(ExitOrderNow(OrderTicket(), OrderLots(), Bid, clrBlue))
+               continue;
+         }
+
          double newSL = BuyLockedSLFromRR(OrderOpenPrice(), risk, rrNow, OrderStopLoss());
 
          double trailSL = NormalizeDouble(Bid - atr * TrailATRMult, Digits);
          if(rrNow >= TrailStartRR && trailSL > newSL)
             newSL = trailSL;
 
+         RefreshRates();
          if(Bid - newSL < minStopDistance)
             newSL = NormalizeDouble(Bid - minStopDistance, Digits);
 
@@ -526,12 +639,21 @@ void ManageTrades()
          double risk = OrderStopLoss() - OrderOpenPrice();
          if(risk <= 0) continue;
          double rrNow = (OrderOpenPrice() - Ask) / risk;
+
+         if(SellEMAFailureExit(rrNow))
+         {
+            DebugLog("EMA failure exit triggered for sell. ticket=" + IntegerToString(OrderTicket()) + ", rr=" + DoubleToStr(rrNow, 2));
+            if(ExitOrderNow(OrderTicket(), OrderLots(), Ask, clrRed))
+               continue;
+         }
+
          double newSL = SellLockedSLFromRR(OrderOpenPrice(), risk, rrNow, OrderStopLoss());
 
          double trailSL = NormalizeDouble(Ask + atr * TrailATRMult, Digits);
          if(rrNow >= TrailStartRR && trailSL < newSL)
             newSL = trailSL;
 
+         RefreshRates();
          if(newSL - Ask < minStopDistance)
             newSL = NormalizeDouble(Ask + minStopDistance, Digits);
 
@@ -548,9 +670,11 @@ void OnTick()
    ManageTrades();
 
    if(!IsNewBar()) return;
+
+   string sessionLabel = CurrentSessionLabel();
    if(!InSession())
    {
-      DebugLog("No entry: outside configured trading session.");
+      DebugLog("No entry: outside configured trading session. sessionState=" + sessionLabel + ", hourUTC=" + IntegerToString(TimeHour(TimeGMT())));
       return;
    }
    if(!SpreadOK()) return;
@@ -567,6 +691,12 @@ void OnTick()
    bool bearTrend = BearTrend();
    bool bullSignal = BullPullbackSignal();
    bool bearSignal = BearPullbackSignal();
+
+   if(!startupContextLogged)
+   {
+      startupContextLogged = true;
+      DebugLog("First new-bar evaluation reached. " + BuildFingerprint());
+   }
 
    DebugLog("Bar check => bullTrend=" + IntegerToString(bullTrend) + ", bearTrend=" + IntegerToString(bearTrend) + ", bullSignal=" + IntegerToString(bullSignal) + ", bearSignal=" + IntegerToString(bearSignal));
 
