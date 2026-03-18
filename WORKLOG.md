@@ -28,3 +28,7 @@
 - Zusätzlich wird ein lokaler Windows-Scheduler-Heartbeat eingerichtet, damit der Worker regelmäßig selbst wieder anläuft.
 
 - 2026-03-18 13:46:55 Runner loop heartbeat: workspace worker invoked.
+- 2026-03-18 13:52:04 Runner loop heartbeat: workspace worker invoked.
+- Runner loop wird jetzt auf echte Arbeit umgestellt: mindestens Compile + Protokoll statt bloßem Heartbeat.
+
+- 2026-03-18 13:55:21 Runner loop executed: compile-ok
