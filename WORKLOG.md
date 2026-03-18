@@ -26,6 +26,7 @@
 - Profitabilität ist noch nicht bewiesen.
 - Nächster Fokus: weitere inhaltliche Verbesserung + belastbarer Arbeits-/Testloop.
 - Zusätzlich wird ein lokaler Windows-Scheduler-Heartbeat eingerichtet, damit der Worker regelmäßig selbst wieder anläuft.
+- Scheduler-Intervall auf 1 Minute verschärft, damit der Worker deutlich schneller wieder anspringt.
 
 - 2026-03-18 13:46:55 Runner loop heartbeat: workspace worker invoked.
 - 2026-03-18 13:52:04 Runner loop heartbeat: workspace worker invoked.
@@ -69,3 +70,6 @@
 
 - 2026-03-18 14:17:09 Worker cycle: compile successful.
 - 2026-03-18 14:17:09 Worker cycle confirmed exit-logic optimization remains current priority.
+
+- 2026-03-18 14:22:10 Worker cycle: compile successful.
+- 2026-03-18 14:22:10 Worker cycle confirmed exit-logic optimization remains current priority.
