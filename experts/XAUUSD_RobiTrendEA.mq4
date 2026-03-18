@@ -33,6 +33,9 @@ input bool UseVolatilityRegimeFilter = true;
 input int VolatilityBaselineLookback = 20;
 input double MinATRRatioToBaseline = 0.85;
 input double MaxATRRatioToBaseline = 1.80;
+input bool UseADXFilter = true;
+input int ADXPeriod = 14;
+input double MinADXTrendStrength = 22.0;
 input bool EnableDebugLogs = true;
 
 static datetime lastBarTime = 0;
@@ -168,6 +171,21 @@ bool VolatilityRegimeOK()
    bool ok = (atrRatio >= MinATRRatioToBaseline && atrRatio <= MaxATRRatioToBaseline);
    if(!ok)
       DebugLog("Volatility regime blocked trade. ATR ratio=" + DoubleToStr(atrRatio, 2) + ", allowed=" + DoubleToStr(MinATRRatioToBaseline, 2) + "-" + DoubleToStr(MaxATRRatioToBaseline, 2));
+   return ok;
+}
+
+bool ADXTrendStrengthOK()
+{
+   if(!UseADXFilter)
+      return true;
+
+   double adxMain = iADX(Symbol(), TrendTF, ADXPeriod, PRICE_CLOSE, MODE_MAIN, 1);
+   if(adxMain <= 0)
+      return true;
+
+   bool ok = (adxMain >= MinADXTrendStrength);
+   if(!ok)
+      DebugLog("ADX filter blocked trade. ADX=" + DoubleToStr(adxMain, 2) + ", min=" + DoubleToStr(MinADXTrendStrength, 2));
    return ok;
 }
 
@@ -410,6 +428,7 @@ void OnTick()
    }
    if(!SpreadOK()) return;
    if(!VolatilityRegimeOK()) return;
+   if(!ADXTrendStrengthOK()) return;
    if(HasCooldown()) return;
    if(OneTradeAtATime && CountOpenPositions() > 0)
    {

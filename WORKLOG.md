@@ -16,6 +16,9 @@
 - `XAUUSD_RobiTrendEA` um einen Volatilitäts-/Regimefilter erweitert:
   - aktuelle H1-ATR wird gegen eine ATR-Baseline verglichen
   - Trades werden in zu flachen und in stark überdehnten Phasen blockiert
+- `XAUUSD_RobiTrendEA` um einen ADX-Trendstärkefilter erweitert:
+  - neuer H1-ADX-Mindestwert blockiert Entries in schwachen Trendphasen
+  - kompiliert erfolgreich via `logs/compile-20260318-134804.log`
 
 ## Current Assessment
 

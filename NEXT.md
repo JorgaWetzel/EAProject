@@ -2,8 +2,8 @@
 
 ## Next Concrete Steps
 
-1. `XAUUSD_RobiTrendEA` kompilieren und prüfen, ob der neue Volatilitäts-/Regimefilter sauber durchläuft.
-2. Danach Entry-Selektion weiter schärfen.
+1. ADX-Filter im Tester gegen den bestehenden Volatilitätsfilter prüfen und sinnvolle Schwellen für XAUUSD H1/M15 eingrenzen.
+2. Danach Entry-Selektion weiter schärfen, speziell gegen späte Breakout-Candles und überdehnte Pullbacks.
 3. Exit-Logik auf bessere R-Monetarisierung prüfen.
 4. Testbarkeit/Tester-Workflow erneut prüfen.
 5. Ergebnisse und neue Hypothesen in WORKLOG.md festhalten.
