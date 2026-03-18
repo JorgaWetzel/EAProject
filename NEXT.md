@@ -2,10 +2,10 @@
 
 ## Next Concrete Steps
 
-1. Runner-/Tester-Workflow im Blick behalten: sicherstellen, dass `scripts\ea-worker-loop.ps1` bei unverändertem Source auf Runtime-Inspektion umschaltet, `logs\ea-worker-loop.log` aktualisiert und alle Beobachtungen (Build-Fingerprint, Partial/TP-Logs) sauber erfasst werden.
-2. Tester-/Backtest-Logs (insbesondere `tester/logs/20260318.log` sowie `reports/backtest-20260318-193413.*`, sobald vorhanden) parsergestützt auswerten, um Telemetriefelder (barsSinceEntry, emaDelta, ATR ratio, Winner TP extension) zuverlässig zu extrahieren und mit konkreten Trades zu verknüpfen.
-3. Ergebnisse, neue Hypothesen und aufgetretene Blocker dokumentieren; bei jeder echten Erkenntnis passende Artefakte (Code, Logs, Reports) committen, damit Heartbeats echten Fortschritt liefern.
-4. Wenn die automatisierte Auswertung derzeit noch keine Treffer liefert, einen weiteren Backtest oder gezielte Log-Abfragen aufsetzen, um EMA-Failure- und Winner-Erweiterungen unter anderen Marktbedingungen zu testen.
+1. Auf neue Backtest-Reports (insbesondere `reports/backtest-20260318-204323.*`) warten und sobald sie fertig sind, `scripts/Parse-MT4Report.ps1` einsetzen, damit Telemetriefelder (barsSinceEntry, emaDelta, ATR ratio, Winner TP extension) automatisch extrahiert werden.
+2. Laufende Tester-Logs (`tester/logs/20260318.log`) weiter beobachten: Telemetrie, Winner/Partial-Meldungen und Session-States erfassen und mit Parser/Log-Checks abgleichen.
+3. Runner-/Tester-Workflow stabil halten: der Worker-Loop (`scripts\ea-worker-loop.ps1`) soll bei unverändertem Source auf Runtime-Diagnose umschalten, Artefakte (`logs\ea-worker-loop.log`, `logs\ea-worker-state.json`, Reports) pflegen und echte Ergebnisse liefern.
+4. Erkenntnisse, Telemetrie-Beobachtungen und neue Hypothesen in `WORKLOG.md`/`PLAN.md` dokumentieren und im nächsten Commit festhalten.
 
 ## Rule
 Wenn ein Schritt abgeschlossen ist, diesen Eintrag sofort auf den naechsten konkreten Schritt aktualisieren statt auf den Nutzer zu warten.
