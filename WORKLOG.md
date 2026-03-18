@@ -110,3 +110,59 @@
   - in `XAUUSD_RobiTrendEA.mq4` wurden deshalb saubere Broker-Helfer fuer Lotstep-/Restmengen-Pruefung ergaenzt (`IsLotStepAligned`, `CanPartialCloseLots`)
   - aktiver Partial-Close wurde bewusst noch nicht freigeschaltet, bis die Mindestgroessen-Entscheidung sauber getroffen ist
 - 2026-03-18 14:45:49 Compile erfolgreich nach Partial-Feasibility-Absicherung (`logs/compile-20260318-144549.log`).
+- Code-Review des aktuellen EA-Stands ergab einen echten Logikfehler:
+  - der bereits vorhandene `BuyEMAFailureExit`/`SellEMAFailureExit` war in `experts/XAUUSD_RobiTrendEA.mq4` definiert, wurde in `ManageTrades()` aber nie aufgerufen
+  - dadurch war der in `PLAN.md`/`WORKLOG.md` dokumentierte EMA-Failure-Exit faktisch inaktiv
+- Fix umgesetzt:
+  - `ManageTrades()` schliesst Buy-/Sell-Positionen jetzt vor weiterem SL-/Trailing-Management aktiv per `ExitOrderNow(...)`, sobald der EMA-Failure-Exit triggert
+  - zusaetzliche Debug-Logs dokumentieren Ticket und aktuelles RR beim Exit-Trigger
+- 2026-03-18 14:53:50 Compile erfolgreich nach EMA-Failure-Exit-Fix (`logs/compile-20260318-145350.log`).
+- Naechster Fokus verschoben auf reale Auswertung, ob der nun wirklich aktive EMA-Failure-Exit Giveback reduziert oder zu aggressiv kappt.
+- Reale Log-Auswertung gegen den Live-/Journal-Stand durchgefuehrt:
+  - `terminal-journal/20260318.log` zeigt um `07:54:09.696` einen echten Sell-Modify-Fehler `Invalid S/L or T/P`.
+  - `reports` enthaelt aktuell `0` Dateien, also weiterhin keine exportierten Backtest-Reports fuer eine saubere Kennzahlen-Auswertung.
+  - `mql4-logs/20260318.log` liefert bislang keine `[RobiTrendEA]`-Debugzeilen zum juengst gefixten EMA-Failure-Exit; die aktive Laufzeitinstanz muss daher im naechsten Schritt gegen den frisch kompilierten Stand verifiziert werden.
+- Broker-Schutz fuer SL-Management erweitert:
+  - neuer Helfer `GetBrokerMinStopDistance()` in `experts/XAUUSD_RobiTrendEA.mq4`
+  - verwendet jetzt konservativ `MODE_STOPLEVEL`, `MODE_FREEZELEVEL` plus Sicherheitsbuffer statt nur `MODE_STOPLEVEL`
+  - vor Buy-/Sell-`OrderModify` wird `RefreshRates()` erneut aufgerufen, damit RR-/Trailing-SL naeher am tatsaechlichen Marktpreis validiert wird
+  - Ziel: weniger `Invalid S/L or T/P` bei schnellen Sell-Trailing-/Lock-Updates
+- 2026-03-18 14:59:28 Compile erfolgreich nach Broker-StopDistance-Fix (`logs/compile-20260318-145928.log`).
+- Laufzeit-/Deployment-Verifikation vertieft:
+  - `C:\EAProject\experts\XAUUSD_RobiTrendEA.ex4` und `C:\Users\JorgaWetzel\AppData\Roaming\MetaQuotes\Terminal\A742C20D3CB9E226FCACC967FB1262C8\MQL4\Experts\XAUUSD_RobiTrendEA.ex4` sind nach dem letzten Compile identisch aktualisiert worden (gleiche Groesse, gleicher Zeitstempel), der Build landet also korrekt im echten MT4-Datenpfad.
+  - `terminal-journal\20260318.log` zeigt weiterhin keine Ladezeile fuer `XAUUSD_RobiTrendEA`; sichtbar geladen sind auf XAUUSD stattdessen andere Tools/EAs. Der aktuelle Blocker ist daher fehlende Anhaengung/kein Reload der laufenden Chart-Instanz, nicht ein kaputter Compile- oder Deploy-Schritt.
+- EA fuer eindeutige Live-Verifikation erweitert:
+  - neuer Build-Fingerprint `EA_BUILD_TAG = "2026-03-18_1502-live-verify"` in `experts\XAUUSD_RobiTrendEA.mq4`
+  - `OnInit()` loggt jetzt den Fingerprint mit Symbol, TFs, MagicNumber, Session und EMA-Failure-Parametern
+  - beim ersten verarbeiteten neuen Bar wird derselbe Fingerprint erneut geloggt, damit die aktive Laufzeitinstanz spaeter in `mql4-logs`/`terminal-journal` eindeutig nachweisbar ist
+- 2026-03-18 15:04:39 Compile erfolgreich nach Live-Verify-Logging-Update (`logs/compile-20260318-150439.log`).
+- Chart-/Profil-Anbindung weiter verengt statt erneut zu kompilieren:
+  - `profiles\lastprofile.ini` zeigt weiter auf das aktive Profil `robibacktest`.
+  - Rohstring-Dump aus `C:\Users\JorgaWetzel\AppData\Roaming\MetaQuotes\Terminal\A742C20D3CB9E226FCACC967FB1262C8\profiles\robibacktest\chart01.chr` bestaetigt `symbol=XAUUSD`, aber referenziert nur bestehende Tool-/Indicator-Stacks (`Smart Market Structure Concepts MT4_Update`, `Sync_Numb`, `Sync_Trend_Scanner`) und keinen `XAUUSD_RobiTrendEA`.
+  - `terminal-journal\20260318.log` bestaetigt nach dem letzten Restart um `15:08` nur Indicator-Loads auf `XAUUSD,M5`; weder dort noch in `mql4-logs\20260318.log` tauchen `XAUUSD_RobiTrendEA`, `[RobiTrendEA]` oder `build=2026-03-18_1502-live-verify` auf.
+  - Ergebnis: der aktuelle Blocker ist jetzt sauber bis auf die Live-Chart-Anbindung eingegrenzt; Compile/Deploy selbst ist nicht mehr die Ursache.
+  - Artefakte: `logs\profile-inspect-20260318-1510.log`, `logs\chart01-strings-20260318-1516.txt`, `logs\ea-attach-diagnosis-20260318-1518.md`.
+- Session-/Zeitfilter inhaltlich geschaerft:
+  - `experts\XAUUSD_RobiTrendEA.mq4` nutzt jetzt optional getrennte UTC-Handelsfenster fuer London (`07-11`) und New York (`12-17`) statt nur eines groben `07-17`-Blocks.
+  - zusaetzlich blockt der EA jetzt Wochenende sowie spaete Freitagseintraege ab einem konfigurierbaren UTC-Cutoff (`FridaySessionCutoffHourUTC`, default `16`).
+  - `CurrentSessionLabel()` und erweitertes Session-Debugging machen kuenftig im Log sichtbar, ob ein Entry wegen `london`, `newyork`, `closed`, `weekend` oder `friday-cutoff` erlaubt/abgewiesen wurde.
+- 2026-03-18 15:25:29 Compile erfolgreich nach Session-Filter-Update (`logs/compile-20260318-152529.log`).
+
+- 2026-03-18 15:29:50 Worker cycle: compile successful after source change.
+
+- 2026-03-18 15:29:50 Worker cycle failed: Ausnahme beim Festlegen von "lastSourceHash": "Die Eigenschaft "lastSourceHash" wurde f�r dieses Objekt nicht gefunden. Vergewissern Sie sich, dass die Eigenschaft vorhanden ist und festgelegt werden kann."
+
+- 2026-03-18 15:30:31 Worker cycle: compile successful after source change.
+
+- 2026-03-18 15:31:03 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+- Testworkflow-Stabilisierung umgesetzt:
+  - `scripts\ea-worker-loop.ps1` kompiliert bei unveraendertem `experts\XAUUSD_RobiTrendEA.mq4` nicht mehr erneut, sondern liest den aktuellen `EA_BUILD_TAG` aus dem Source und schaltet automatisch auf `scripts\Inspect-MT4ProfileEA.ps1` um.
+  - Der erste Testlauf deckte einen echten State-Migrationsfehler in `logs\ea-worker-state.json` auf (fehlende neue Properties wie `lastSourceHash`); der Runner wurde daraufhin kompatibel gegen alte State-Dateien gemacht.
+  - Der verifizierte Zweitlauf um `15:30:59` bestaetigt den Fix: kein Recompile bei unveraendertem Hash, stattdessen automatische Profil-/Log-Pruefung mit dokumentiertem Blockerbefund in `logs\ea-worker-loop.log`.
+  - Ergebnis: kuenftige Heartbeats liefern auch ohne Codeaenderung einen echten Arbeits-/Diagnoseschritt statt eines weiteren Compile-only-Loops.
+- Erster echter Backtest-Report erfolgreich aus Datei ausgewertet:
+  - `reports\StrategyTester.htm` / `tester\logs\20260318.log`
+  - Zeitraum: 2025-01-01 bis 2025-03-31 auf XAUUSD M15
+  - Nettoprofit -9.84, Profitfaktor 0.73, Expected Payoff -0.98, 10 Trades, 50% Winrate
+  - Auffaellig: 0 Sell-Trades, nur Buy-Entries; durchschnittlicher Verlierer (-7.41) groesser als durchschnittlicher Gewinner (5.44)
+  - Schlussfolgerung: aktuelles Kernproblem ist nicht Trefferquote, sondern asymmetrische Trade-Verteilung + zu schwache Monetarisierung der Gewinner.

@@ -2,12 +2,12 @@
 
 ## Next Concrete Steps
 
-1. Entscheiden, ob Partials im aktuellen Setup nur ab ausreichend grosser Ordergroesse aktiviert werden oder bewusst deaktiviert bleiben.
-2. Falls Aktivierung sinnvoll ist: saubere Mindestgroessen- und `OrderClose`-Schutzlogik bei `RRStage2` einbauen.
-3. Danach gezielt pruefen, ob der neue EMA-Failure-Exit zu frueh kappt oder Giveback sinnvoll reduziert.
-4. Danach Session-/Zeitfilter fuer London und New York schaerfen.
-5. Danach Reports/Logs aus `reports`, `mql4-logs` und `terminal-journal` gegen die neuen Exit-Regeln auswerten.
-6. Ergebnisse, Blocker und naechste Hypothesen in `WORKLOG.md` und `PLAN.md` festhalten.
+1. Bear-Entry-/Trendpfad gezielt gegen den echten Q1-2025-Report pruefen: warum wurden 0 Sell-Trades erzeugt, obwohl die Strategie symmetrisch gedacht ist.
+2. Danach Gewinner-Monetarisierung verbessern: durchschnittlicher Gewinn (5.44) liegt unter durchschnittlichem Verlust (-7.41), also Exit-/TP-/Lock-Logik fuer Gewinner nachziehen.
+3. Danach entscheiden, ob der EMA-Failure-Exit zu frueh kappt oder Giveback sinnvoll reduziert.
+4. Danach ueber Partials nur ab ausreichend grosser Ordergroesse entscheiden und erst dann ggf. `OrderClose`-Schutzlogik bei `RRStage2` aktivieren.
+5. Danach anhand echter Laufzeitdaten pruefen, ob das London-/New-York-Fenster weiter enger oder symbol-/wochentagsspezifisch werden muss.
+6. Weitere Reports/Logs aus `reports`, `tester\logs`, `mql4-logs` und `terminal-journal` systematisch mit dem Parser abgleichen.
 
 ## Rule
 Wenn ein Schritt abgeschlossen ist, diesen Eintrag sofort auf den naechsten konkreten Schritt aktualisieren statt auf den Nutzer zu warten.
