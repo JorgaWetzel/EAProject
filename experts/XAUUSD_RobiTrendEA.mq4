@@ -107,6 +107,31 @@ double GetATR(int tf, int shift)
    return iATR(Symbol(), tf, ATRPeriod, shift);
 }
 
+bool IsPartialCloseLotValid(double closeLots)
+{
+   double minLot = MarketInfo(Symbol(), MODE_MINLOT);
+   double lotStep = MarketInfo(Symbol(), MODE_LOTSTEP);
+   if(closeLots < minLot)
+      return false;
+   double normalizedSteps = MathRound(closeLots / lotStep);
+   double rebuilt = normalizedSteps * lotStep;
+   return (MathAbs(rebuilt - closeLots) <= 0.00001);
+}
+
+bool HasOpenPositionCommentTag(string tag)
+{
+   for(int i=OrdersTotal()-1; i>=0; i--)
+   {
+      if(!OrderSelect(i, SELECT_BY_POS, MODE_TRADES))
+         continue;
+      if(OrderSymbol() != Symbol() || OrderMagicNumber() != MagicNumber)
+         continue;
+      if(StringFind(OrderComment(), tag, 0) >= 0)
+         return true;
+   }
+   return false;
+}
+
 double NormalizeLot(double lots)
 {
    double minLot = MarketInfo(Symbol(), MODE_MINLOT);

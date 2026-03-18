@@ -46,6 +46,9 @@
   - `scripts/Parse-MT4Report.ps1` für Report-Extraktion
   - `BACKTEST_PROTOCOL.md` als Bewertungsregelwerk
   - aktuell noch keine Reports im Workspace vorhanden, daher noch keine echte Performance-Auswertung möglich.
+- Exit-Logik weiter ausgebaut:
+  - Break-even wurde von reinem Flat-BE auf ein kleines Gewinn-Lock (`BreakEvenLockRR`) umgestellt
+  - Ziel: Gewinner nicht mehr nur auf Entry absichern, sondern etwas Profit konservieren
 
 - 2026-03-18 14:07:09 Worker cycle: compile successful.
 - 2026-03-18 14:07:09 Worker cycle confirmed exit-logic optimization remains current priority.
@@ -63,3 +66,6 @@
 
 - 2026-03-18 14:14:27 Worker cycle: compile successful.
 - 2026-03-18 14:14:27 Worker cycle confirmed exit-logic optimization remains current priority.
+
+- 2026-03-18 14:17:09 Worker cycle: compile successful.
+- 2026-03-18 14:17:09 Worker cycle confirmed exit-logic optimization remains current priority.
