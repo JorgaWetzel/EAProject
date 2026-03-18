@@ -1,0 +1,395 @@
+#property strict
+
+input double RiskPercent = 0.50;
+input int FastEMA = 20;
+input int SlowEMA = 50;
+input int TrendTF = PERIOD_H1;
+input int EntryTF = PERIOD_M15;
+input int ATRPeriod = 14;
+input double StopATRMult = 1.5;
+input double TakeProfitRR = 2.2;
+input double BreakEvenRR = 1.0;
+input double TrailATRMult = 1.2;
+input int Slippage = 30;
+input int MagicNumber = 26031701;
+input bool OneTradeAtATime = true;
+input bool UseSessionFilter = true;
+input int SessionStartHourUTC = 7;
+input int SessionEndHourUTC = 17;
+input bool UseSpreadFilter = true;
+input double MaxSpreadPoints = 450;
+input bool UseCandleConfirmation = true;
+input double PullbackToleranceATR = 0.35;
+input bool RequireStrongTrend = true;
+input double MinEMAGapATR = 0.20;
+input bool RequireEMASlope = true;
+input double MinSlopeATR = 0.05;
+input bool RequirePriceOnEntrySide = true;
+input double MinBodyATR = 0.20;
+input double MinBreakoutATR = 0.05;
+input int SignalLookbackBars = 2;
+input int CooldownBarsAfterExit = 2;
+input bool EnableDebugLogs = true;
+
+static datetime lastBarTime = 0;
+static datetime lastClosedTradeTime = 0;
+
+void DebugLog(string message)
+{
+   if(EnableDebugLogs)
+      Print("[RobiTrendEA] ", message);
+}
+
+int OnInit()
+{
+   lastBarTime = iTime(Symbol(), EntryTF, 0);
+   DebugLog("Init complete. Waiting for next new bar before evaluating entries.");
+   return(INIT_SUCCEEDED);
+}
+
+bool IsNewBar()
+{
+   datetime t = iTime(Symbol(), EntryTF, 0);
+   if(t != lastBarTime)
+   {
+      lastBarTime = t;
+      return true;
+   }
+   return false;
+}
+
+bool InSession()
+{
+   if(!UseSessionFilter) return true;
+   int h = TimeHour(TimeGMT());
+   if(SessionStartHourUTC <= SessionEndHourUTC)
+      return (h >= SessionStartHourUTC && h < SessionEndHourUTC);
+   return (h >= SessionStartHourUTC || h < SessionEndHourUTC);
+}
+
+bool SpreadOK()
+{
+   if(!UseSpreadFilter) return true;
+   RefreshRates();
+   double spread = (Ask - Bid) / Point;
+   bool ok = (spread <= MaxSpreadPoints);
+   if(!ok)
+      DebugLog("Spread filter blocked trade. Spread=" + DoubleToStr(spread, 1) + " points, max=" + DoubleToStr(MaxSpreadPoints, 1));
+   return ok;
+}
+
+int CountOpenPositions()
+{
+   int count = 0;
+   for(int i=OrdersTotal()-1; i>=0; i--)
+   {
+      if(OrderSelect(i, SELECT_BY_POS, MODE_TRADES))
+      {
+         if(OrderSymbol() == Symbol() && OrderMagicNumber() == MagicNumber)
+            count++;
+      }
+   }
+   return count;
+}
+
+double GetATR(int tf, int shift)
+{
+   return iATR(Symbol(), tf, ATRPeriod, shift);
+}
+
+double NormalizeLot(double lots)
+{
+   double minLot = MarketInfo(Symbol(), MODE_MINLOT);
+   double maxLot = MarketInfo(Symbol(), MODE_MAXLOT);
+   double lotStep = MarketInfo(Symbol(), MODE_LOTSTEP);
+   lots = MathMax(minLot, MathMin(maxLot, lots));
+   lots = MathFloor(lots / lotStep) * lotStep;
+   return NormalizeDouble(lots, 2);
+}
+
+double CalcLots(double stopDistancePrice)
+{
+   if(stopDistancePrice <= 0) return 0;
+   double riskMoney = AccountBalance() * (RiskPercent / 100.0);
+   double tickValue = MarketInfo(Symbol(), MODE_TICKVALUE);
+   double tickSize = MarketInfo(Symbol(), MODE_TICKSIZE);
+   if(tickValue <= 0 || tickSize <= 0) return 0;
+   double valuePerPriceUnitPerLot = tickValue / tickSize;
+   double lots = riskMoney / (stopDistancePrice * valuePerPriceUnitPerLot);
+   return NormalizeLot(lots);
+}
+
+double CandleBody(int tf, int shift)
+{
+   return MathAbs(iClose(Symbol(), tf, shift) - iOpen(Symbol(), tf, shift));
+}
+
+double CandleRange(int tf, int shift)
+{
+   return iHigh(Symbol(), tf, shift) - iLow(Symbol(), tf, shift);
+}
+
+bool HasCooldown()
+{
+   if(CooldownBarsAfterExit <= 0 || lastClosedTradeTime <= 0)
+      return false;
+
+   int barsSinceExit = iBarShift(Symbol(), EntryTF, lastClosedTradeTime, true);
+   if(barsSinceExit >= 0 && barsSinceExit < CooldownBarsAfterExit)
+   {
+      DebugLog("Cooldown active. barsSinceExit=" + IntegerToString(barsSinceExit));
+      return true;
+   }
+   return false;
+}
+
+void UpdateLastClosedTradeTime()
+{
+   datetime latest = lastClosedTradeTime;
+   for(int i=OrdersHistoryTotal()-1; i>=0; i--)
+   {
+      if(!OrderSelect(i, SELECT_BY_POS, MODE_HISTORY))
+         continue;
+      if(OrderSymbol() != Symbol() || OrderMagicNumber() != MagicNumber)
+         continue;
+      if(OrderCloseTime() > latest)
+         latest = OrderCloseTime();
+      break;
+   }
+   lastClosedTradeTime = latest;
+}
+
+bool BullTrend()
+{
+   double emaFast1 = iMA(Symbol(), TrendTF, FastEMA, 0, MODE_EMA, PRICE_CLOSE, 1);
+   double emaFast2 = iMA(Symbol(), TrendTF, FastEMA, 0, MODE_EMA, PRICE_CLOSE, 2);
+   double emaSlow1 = iMA(Symbol(), TrendTF, SlowEMA, 0, MODE_EMA, PRICE_CLOSE, 1);
+   double close1 = iClose(Symbol(), TrendTF, 1);
+   double atrTrend = GetATR(TrendTF, 1);
+   double gap = emaFast1 - emaSlow1;
+   double slope = emaFast1 - emaFast2;
+
+   if(emaFast1 <= emaSlow1 || close1 <= emaFast1)
+      return false;
+   if(RequireStrongTrend && atrTrend > 0 && gap < atrTrend * MinEMAGapATR)
+      return false;
+   if(RequireEMASlope && atrTrend > 0 && slope < atrTrend * MinSlopeATR)
+      return false;
+   return true;
+}
+
+bool BearTrend()
+{
+   double emaFast1 = iMA(Symbol(), TrendTF, FastEMA, 0, MODE_EMA, PRICE_CLOSE, 1);
+   double emaFast2 = iMA(Symbol(), TrendTF, FastEMA, 0, MODE_EMA, PRICE_CLOSE, 2);
+   double emaSlow1 = iMA(Symbol(), TrendTF, SlowEMA, 0, MODE_EMA, PRICE_CLOSE, 1);
+   double close1 = iClose(Symbol(), TrendTF, 1);
+   double atrTrend = GetATR(TrendTF, 1);
+   double gap = emaSlow1 - emaFast1;
+   double slope = emaFast2 - emaFast1;
+
+   if(emaFast1 >= emaSlow1 || close1 >= emaFast1)
+      return false;
+   if(RequireStrongTrend && atrTrend > 0 && gap < atrTrend * MinEMAGapATR)
+      return false;
+   if(RequireEMASlope && atrTrend > 0 && slope < atrTrend * MinSlopeATR)
+      return false;
+   return true;
+}
+
+bool BullPullbackSignal()
+{
+   double emaFast = iMA(Symbol(), EntryTF, FastEMA, 0, MODE_EMA, PRICE_CLOSE, 1);
+   double atr = GetATR(EntryTF, 1);
+   double low1 = iLow(Symbol(), EntryTF, 1);
+   double close1 = iClose(Symbol(), EntryTF, 1);
+   double open1 = iOpen(Symbol(), EntryTF, 1);
+   double high2 = iHigh(Symbol(), EntryTF, SignalLookbackBars);
+   double body = CandleBody(EntryTF, 1);
+   bool pullbackNearEMA = (MathAbs(low1 - emaFast) <= atr * PullbackToleranceATR) || (low1 <= emaFast);
+   bool bullishClose = close1 > open1;
+   bool closeAboveEMA = close1 > emaFast;
+   bool bodyStrongEnough = (atr > 0 && body >= atr * MinBodyATR);
+   bool breakout = close1 > (high2 + atr * MinBreakoutATR);
+
+   if(UseCandleConfirmation)
+      return (pullbackNearEMA && bullishClose && bodyStrongEnough && breakout && (!RequirePriceOnEntrySide || closeAboveEMA));
+   return (pullbackNearEMA && breakout && (!RequirePriceOnEntrySide || closeAboveEMA));
+}
+
+bool BearPullbackSignal()
+{
+   double emaFast = iMA(Symbol(), EntryTF, FastEMA, 0, MODE_EMA, PRICE_CLOSE, 1);
+   double atr = GetATR(EntryTF, 1);
+   double high1 = iHigh(Symbol(), EntryTF, 1);
+   double close1 = iClose(Symbol(), EntryTF, 1);
+   double open1 = iOpen(Symbol(), EntryTF, 1);
+   double low2 = iLow(Symbol(), EntryTF, SignalLookbackBars);
+   double body = CandleBody(EntryTF, 1);
+   bool pullbackNearEMA = (MathAbs(high1 - emaFast) <= atr * PullbackToleranceATR) || (high1 >= emaFast);
+   bool bearishClose = close1 < open1;
+   bool closeBelowEMA = close1 < emaFast;
+   bool bodyStrongEnough = (atr > 0 && body >= atr * MinBodyATR);
+   bool breakdown = close1 < (low2 - atr * MinBreakoutATR);
+
+   if(UseCandleConfirmation)
+      return (pullbackNearEMA && bearishClose && bodyStrongEnough && breakdown && (!RequirePriceOnEntrySide || closeBelowEMA));
+   return (pullbackNearEMA && breakdown && (!RequirePriceOnEntrySide || closeBelowEMA));
+}
+
+bool PlaceOrder(int orderType, double lots, double price, double sl, double tp, string comment, color arrowColor)
+{
+   RefreshRates();
+   int ticket = OrderSend(Symbol(), orderType, lots, price, Slippage, sl, tp, comment, MagicNumber, 0, arrowColor);
+   if(ticket < 0)
+   {
+      int err = GetLastError();
+      DebugLog("OrderSend failed. type=" + IntegerToString(orderType) + ", lots=" + DoubleToStr(lots, 2) + ", err=" + IntegerToString(err));
+      ResetLastError();
+      return false;
+   }
+
+   DebugLog("Order opened successfully. ticket=" + IntegerToString(ticket) + ", type=" + IntegerToString(orderType) + ", lots=" + DoubleToStr(lots, 2));
+   return true;
+}
+
+void OpenBuy()
+{
+   RefreshRates();
+   double atr = GetATR(EntryTF, 1);
+   double swingLow = iLow(Symbol(), EntryTF, 1);
+   double stopDist = MathMax(atr * StopATRMult, Ask - swingLow + atr * 0.15);
+   double sl = NormalizeDouble(Ask - stopDist, Digits);
+   double tp = NormalizeDouble(Ask + stopDist * TakeProfitRR, Digits);
+   double lots = CalcLots(stopDist);
+   if(lots <= 0)
+   {
+      DebugLog("OpenBuy aborted because calculated lot size is <= 0.");
+      return;
+   }
+   PlaceOrder(OP_BUY, lots, Ask, sl, tp, "Robi XAU Trend Buy", clrBlue);
+}
+
+void OpenSell()
+{
+   RefreshRates();
+   double atr = GetATR(EntryTF, 1);
+   double swingHigh = iHigh(Symbol(), EntryTF, 1);
+   double stopDist = MathMax(atr * StopATRMult, swingHigh - Bid + atr * 0.15);
+   double sl = NormalizeDouble(Bid + stopDist, Digits);
+   double tp = NormalizeDouble(Bid - stopDist * TakeProfitRR, Digits);
+   double lots = CalcLots(stopDist);
+   if(lots <= 0)
+   {
+      DebugLog("OpenSell aborted because calculated lot size is <= 0.");
+      return;
+   }
+   PlaceOrder(OP_SELL, lots, Bid, sl, tp, "Robi XAU Trend Sell", clrRed);
+}
+
+bool ModifyOrderSL(int ticket, double openPrice, double newSL, double takeProfit, color arrowColor)
+{
+   bool ok = OrderModify(ticket, openPrice, newSL, takeProfit, 0, arrowColor);
+   if(!ok)
+   {
+      int err = GetLastError();
+      DebugLog("OrderModify failed. ticket=" + IntegerToString(ticket) + ", err=" + IntegerToString(err));
+      ResetLastError();
+      return false;
+   }
+   return true;
+}
+
+void ManageTrades()
+{
+   double atr = GetATR(EntryTF, 1);
+   double stopLevelPoints = MarketInfo(Symbol(), MODE_STOPLEVEL);
+   double minStopDistance = stopLevelPoints * Point;
+
+   for(int i=OrdersTotal()-1; i>=0; i--)
+   {
+      if(!OrderSelect(i, SELECT_BY_POS, MODE_TRADES)) continue;
+      if(OrderSymbol() != Symbol() || OrderMagicNumber() != MagicNumber) continue;
+
+      if(OrderType() == OP_BUY)
+      {
+         double risk = OrderOpenPrice() - OrderStopLoss();
+         if(risk <= 0) continue;
+         double rrNow = (Bid - OrderOpenPrice()) / risk;
+         double newSL = OrderStopLoss();
+
+         if(rrNow >= BreakEvenRR && OrderStopLoss() < OrderOpenPrice())
+            newSL = OrderOpenPrice();
+
+         double trailSL = NormalizeDouble(Bid - atr * TrailATRMult, Digits);
+         if(rrNow > BreakEvenRR && trailSL > newSL)
+            newSL = trailSL;
+
+         if(Bid - newSL < minStopDistance)
+            newSL = NormalizeDouble(Bid - minStopDistance, Digits);
+
+         if(newSL > OrderStopLoss() && newSL < Bid)
+            ModifyOrderSL(OrderTicket(), OrderOpenPrice(), newSL, OrderTakeProfit(), clrBlue);
+      }
+      else if(OrderType() == OP_SELL)
+      {
+         double risk = OrderStopLoss() - OrderOpenPrice();
+         if(risk <= 0) continue;
+         double rrNow = (OrderOpenPrice() - Ask) / risk;
+         double newSL = OrderStopLoss();
+
+         if(rrNow >= BreakEvenRR && (OrderStopLoss() > OrderOpenPrice() || OrderStopLoss() == 0))
+            newSL = OrderOpenPrice();
+
+         double trailSL = NormalizeDouble(Ask + atr * TrailATRMult, Digits);
+         if(rrNow > BreakEvenRR && (newSL == 0 || trailSL < newSL))
+            newSL = trailSL;
+
+         if(newSL - Ask < minStopDistance)
+            newSL = NormalizeDouble(Ask + minStopDistance, Digits);
+
+         if((OrderStopLoss() == 0 || newSL < OrderStopLoss()) && newSL > Ask)
+            ModifyOrderSL(OrderTicket(), OrderOpenPrice(), newSL, OrderTakeProfit(), clrRed);
+      }
+   }
+}
+
+void OnTick()
+{
+   RefreshRates();
+   UpdateLastClosedTradeTime();
+   ManageTrades();
+
+   if(!IsNewBar()) return;
+   if(!InSession())
+   {
+      DebugLog("No entry: outside configured trading session.");
+      return;
+   }
+   if(!SpreadOK()) return;
+   if(HasCooldown()) return;
+   if(OneTradeAtATime && CountOpenPositions() > 0)
+   {
+      DebugLog("No entry: existing open position detected.");
+      return;
+   }
+
+   bool bullTrend = BullTrend();
+   bool bearTrend = BearTrend();
+   bool bullSignal = BullPullbackSignal();
+   bool bearSignal = BearPullbackSignal();
+
+   DebugLog("Bar check => bullTrend=" + IntegerToString(bullTrend) + ", bearTrend=" + IntegerToString(bearTrend) + ", bullSignal=" + IntegerToString(bullSignal) + ", bearSignal=" + IntegerToString(bearSignal));
+
+   if(bullTrend && bullSignal)
+   {
+      OpenBuy();
+      return;
+   }
+
+   if(bearTrend && bearSignal)
+   {
+      OpenSell();
+      return;
+   }
+}
