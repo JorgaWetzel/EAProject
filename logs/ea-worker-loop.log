@@ -55,3 +55,69 @@ Result: 0 errors, 0 warnings, 54 msec elapsed
 
 Compile finished successfully.
 
+[2026-03-18 13:57:04] Worker loop started.
+[2026-03-18 13:57:04] NEXT.md snapshot:
+# NEXT.md
+
+## Next Concrete Steps
+
+1. ADX-Filter im Tester gegen den bestehenden Volatilitätsfilter prüfen und sinnvolle Schwellen für XAUUSD H1/M15 eingrenzen.
+2. Danach Entry-Selektion weiter schärfen, speziell gegen späte Breakout-Candles und überdehnte Pullbacks.
+3. Exit-Logik auf bessere R-Monetarisierung prüfen.
+4. Testbarkeit/Tester-Workflow erneut prüfen.
+5. Ergebnisse und neue Hypothesen in WORKLOG.md festhalten.
+6. Runner-Artefakte pflegen: RUNNER.md beachten, worker loop loggen, Commit erzeugen.
+
+## Rule
+Wenn ein Schritt abgeschlossen ist, diesen Eintrag sofort auf den nächsten konkreten Schritt aktualisieren statt auf den Nutzer zu warten.
+
+[2026-03-18 13:57:04] Compile output:
+Compiling: C:\EAProject\experts\XAUUSD_RobiTrendEA.mq4
+Log file : C:\EAProject\logs\compile-20260318-135707.log
+
+
+C:\EAProject\experts\XAUUSD_RobiTrendEA.mq4 : information: compiling 'XAUUSD_RobiTrendEA.mq4'
+Result: 0 errors, 0 warnings, 53 msec elapsed
+
+Compile finished successfully.
+
+[2026-03-18 14:02:04] Worker loop started.
+[2026-03-18 14:02:04] NEXT.md snapshot:
+# NEXT.md
+
+## Next Concrete Steps
+
+1. ADX-Filter im Tester gegen den bestehenden Volatilitätsfilter prüfen und sinnvolle Schwellen für XAUUSD H1/M15 eingrenzen.
+2. Danach Entry-Selektion weiter schärfen, speziell gegen späte Breakout-Candles und überdehnte Pullbacks.
+3. Exit-Logik auf bessere R-Monetarisierung prüfen.
+4. Testbarkeit/Tester-Workflow erneut prüfen.
+5. Ergebnisse und neue Hypothesen in WORKLOG.md festhalten.
+6. Runner-Artefakte pflegen: RUNNER.md beachten, worker loop loggen, Commit erzeugen.
+
+## Rule
+Wenn ein Schritt abgeschlossen ist, diesen Eintrag sofort auf den nächsten konkreten Schritt aktualisieren statt auf den Nutzer zu warten.
+
+[2026-03-18 14:02:04] Compile output:
+Compiling: C:\EAProject\experts\XAUUSD_RobiTrendEA.mq4
+Log file : C:\EAProject\logs\compile-20260318-140207.log
+
+
+C:\EAProject\experts\XAUUSD_RobiTrendEA.mq4 : information: compiling 'XAUUSD_RobiTrendEA.mq4'
+Result: 0 errors, 0 warnings, 53 msec elapsed
+
+Compile finished successfully.
+
+[2026-03-18 14:05:22] Worker cycle started.
+[2026-03-18 14:05:22] NEXT snapshot loaded.
+[2026-03-18 14:05:27] Compile finished.
+Compiling: C:\EAProject\experts\XAUUSD_RobiTrendEA.mq4
+Log file : C:\EAProject\logs\compile-20260318-140525.log
+
+
+C:\EAProject\experts\XAUUSD_RobiTrendEA.mq4 : information: compiling 'XAUUSD_RobiTrendEA.mq4'
+Result: 0 errors, 0 warnings, 54 msec elapsed
+
+Compile finished successfully.
+
+[2026-03-18 14:05:27] Advanced NEXT.md to exit optimization stage.
+[2026-03-18 14:05:27] Worker cycle completed successfully.

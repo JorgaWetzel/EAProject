@@ -11,6 +11,7 @@ Ab sofort gilt für das Forex-EA-Projekt:
    - Test-/Workflow-Arbeit
    - Update von WORKLOG.md / NEXT.md
    - Git-Commit
+3. Der Scheduler-Loop muss stateful sein: Lockfile, Log, Fortschrittsaktualisierung, kein reiner Ping.
 3. Statusmeldungen ohne Artefakte vermeiden.
 4. Nach jedem Meilenstein sofort den nächsten konkreten Schritt in NEXT.md setzen.
 5. Wenn MT4-Backtests gerade nicht sauber automatisiert starten, trotzdem weiterarbeiten an:
