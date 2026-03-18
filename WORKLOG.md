@@ -42,3 +42,10 @@
 
 - 2026-03-18 14:05:27 Worker cycle: compile successful.
 - 2026-03-18 14:05:27 Worker cycle advanced NEXT.md from filter tuning to exit optimization.
+- Backtest-Auswertungspfad ergänzt:
+  - `scripts/Parse-MT4Report.ps1` für Report-Extraktion
+  - `BACKTEST_PROTOCOL.md` als Bewertungsregelwerk
+  - aktuell noch keine Reports im Workspace vorhanden, daher noch keine echte Performance-Auswertung möglich.
+
+- 2026-03-18 14:07:09 Worker cycle: compile successful.
+- 2026-03-18 14:07:09 Worker cycle confirmed exit-logic optimization remains current priority.
