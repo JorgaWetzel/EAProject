@@ -12,6 +12,7 @@ Entwickle den bestehenden XAUUSD/Forex-EA systematisch in Richtung einer robuste
 - Jede sinnvolle Änderung dokumentieren.
 - Nach Codeänderungen: kompilieren.
 - Nach sinnvollen Meilensteinen: Test-/Auswertungspfad vorbereiten oder ausführen.
+- Folge zusätzlich strikt den Regeln in RUNNER.md.
 
 ### Current Priorities
 1. EA-Logik weiter verbessern (Entry, Exit, Filter, Regime-Erkennung, Overtrading-Vermeidung).

@@ -22,3 +22,5 @@
 - Codebasis ist besser als der ursprüngliche Prototyp.
 - Profitabilität ist noch nicht bewiesen.
 - Nächster Fokus: weitere inhaltliche Verbesserung + belastbarer Arbeits-/Testloop.
+
+- 2026-03-18 13:46:55 Runner loop heartbeat: workspace worker invoked.
