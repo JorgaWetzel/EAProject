@@ -171,6 +171,9 @@
   - Nettoprofit -9.84, Profitfaktor 0.73, Expected Payoff -0.98, 10 Trades, 50% Winrate
   - Auffaellig: 0 Sell-Trades, nur Buy-Entries; durchschnittlicher Verlierer (-7.41) groesser als durchschnittlicher Gewinner (5.44)
   - Schlussfolgerung: aktuelles Kernproblem ist nicht Trefferquote, sondern asymmetrische Trade-Verteilung + zu schwache Monetarisierung der Gewinner.
+- `scripts\Parse-MT4Report.ps1` gegen deutsch lokalisierte MT4-Reports repariert:
+  - Label-Normalisierung fuer Umlaute/Encoding-Artefakte
+  - `reports\StrategyTester.summary.json` wird jetzt mit vollstaendigen Kennzahlen statt `null` erzeugt
 - 2026-03-18 19:10 Log-Analyse zum Q1-2025-Report abgeschlossen:
   - `tester\logs\20260318.log` verzeichnet an den Markten, in denen `bearTrend=1`/`bearSignal=1` während des Tests auftauchen (z.B. 2025.03.10 11:15 UTC, 2025.03.24 10:15 UTC), consistent die Debugzeile "Volatility regime blocked trade. ATR ratio=0.78, allowed=0.85-1.80".
   - Damit bleibt jede potentielle Short-Entscheidung in der Praxis ausgehebelt; die Null-Sell-Statistik im Report ist Folge des zu restriktiven `MinATRRatioToBaseline`.
