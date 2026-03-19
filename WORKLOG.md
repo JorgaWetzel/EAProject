@@ -1,4 +1,11 @@
+- 2026-03-19 08:16:00 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9`; output is still unchanged: no new `ADX filter blocked trade` lines beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, and zero `Entry SL too tight` / `Invalid S/L or T/P` warnings. The run therefore remains in observation mode until the planned chart reload produces the first runtime trace.
+- 2026-03-19 08:10:00 Used `Select-String -Pattern 'ADX filter blocked trade' C:\EAProject\tester\logs\20260319.log`; the tail still ends at line 34367 (2025.03.27 03:45:00 UTC) and today's `mql4-logs/20260319.log` plus `terminal-journal/20260319.log` continue to show zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, so the instrumentation remains idle until the runtime trace arrives.
+- 2026-03-19 08:03:17 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Schedule reload at 08:20 CEST: open robibacktest/chart01, attach XAUUSD_RobiTrendEA, rerun watcher"`; still zero ADX block/SL/runtime hits and the run wrote `reports/short-arm-variant-20260319-v9-runtime-status-20260319T080317Z.md`, so the latest snapshot now documents the planned reload context.
+- 2026-03-19 07:55:00 Extended `scripts/watch_robi_runtime.py` so each runtime snapshot now records both log files' last-modified timestamps and accepts a `--reload-note` description, keeping the impending reload/restart plan alongside the existing ADX/runtime/SL summaries and storing the log freshness data in `logs/robitrend-watch.json`.
+- 2026-03-19 07:57:36 Reran `scripts/watch_robi_runtime.py --reload-note "Schedule chart reload/restart at 08:15 CEST: open robibacktest/chart01, attach XAUUSD_RobiTrendEA and rerun watcher afterwards."`; the run still shows zero `[RobiTrendEA]`/SL hits and emitted `reports/short-arm-variant-20260319-v9-runtime-status-20260319T075736Z.md`, which now captures the log freshness metrics plus the planned reload context.
 - 2026-03-19 07:45:00 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9`; the watcher still reports no new `ADX filter blocked trade` lines beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, and zero `Entry SL too tight` / `Invalid S/L or T/P` warnings, so the run remains in pure observation mode until the first runtime trace appears.
+- 2026-03-19 07:47:21 Extended `scripts/watch_robi_runtime.py` to auto-write a runtime status markdown summary (reports/short-arm-variant-20260319-v9-runtime-status-20260319T074721Z.md) containing the ADX block status, runtime fingerprint counts, SL-warning counts, and next actions, then ran the watcher to produce the latest snapshot so Next step 1 now only needs rerunning after each reload.
+
 - 2026-03-19 07:37:00 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9`; the tool again confirmed there are no new `ADX filter blocked trade` lines beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` fingerprints, and still no `Entry SL too tight` or `Invalid S/L or T/P` warnings, so the instrumentation continues to wait for the first runtime trace before telemetry parsing can start (runtime snapshot still reports/short-arm-variant-20260319-v9-runtime-status-20260319T073330Z.md).
 
 - 2026-03-19 07:33:30 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9`, saw no new `ADX filter blocked trade` lines beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, and still no `Entry SL too tight` or `Invalid S/L or T/P` warnings, then documented the state in reports/short-arm-variant-20260319-v9-runtime-status-20260319T073330Z.md so the runtime snapshot stays current while we wait for the first runtime trace.
@@ -211,3 +218,15 @@
 - 2026-03-19 07:36:16 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
 - 2026-03-19 07:41:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 07:46:06 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 07:51:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 07:56:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 08:01:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 08:06:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 08:11:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
