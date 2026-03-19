@@ -2,10 +2,10 @@
 
 ## Next Concrete Steps
 
-1. Use the 17:10 decision window on the focused baseline rerun `XAUUSD_RobiTrendEA_baseline_2024-rerun-20260319-1624`. We now know two things at once: (a) `reports/<variant>` still has no verified `StrategyTester.*`, and (b) a recursive search of the real MT4 data root found zero `StrategyTester.htm/html/xml`, so the missing report is not secretly landing elsewhere under the terminal data folder.
-   - If no verified artifact appears immediately after the decision window, terminate `terminal.exe`, relaunch one single clearly named baseline rerun, and let the watcher validate ownership by period before trusting any claimed report.
-   - If a report does appear, trust it only when `reports/backtest-status-latest.md` no longer warns that the parsed `period` mismatches the metadata date range.
-2. Keep watching runtime logs for `[RobiTrendEA]` / `build=2026-03-18_1502-live-verify`; the latest checks still show zero hits, so rerun `scripts/watch_robi_runtime.py`, `scripts/Inspect-MT4ProfileEA.ps1`, and `scripts/Parse-MT4Report.ps1` once those lines or a fresh verified report file appear.
+1. The focused baseline rerun `XAUUSD_RobiTrendEA_baseline_2024-rerun-20260319-1710` has now been checked both via watcher and by direct filesystem inspection; its report folder exists but still contains no `StrategyTester*` files. At the ~17:40 CEST decision window, terminate `terminal.exe` and relaunch one single clearly named baseline rerun if this remains unchanged.
+   - The fresh pre-17:40 filesystem check is the final confirmation that this is not just a stale watcher snapshot.
+   - After relaunch, rerun `python scripts/watch_backtest_reports.py` and trust the first report only if `reports/backtest-status-latest.md` shows no period-mismatch warning.
+2. Keep watching runtime logs for `[RobiTrendEA]` / `build=2026-03-18_1502-live-verify`; the latest traces remain empty, so rerun `scripts/watch_robi_runtime.py`, `scripts/Inspect-MT4ProfileEA.ps1`, and `scripts/Parse-MT4Report.ps1` once those lines or a fresh verified report file appear.
 3. Keep the `short-arm-variant-20260319-v9` instrumentation ready, but avoid blind watcher loops while verified report ownership remains unresolved.
 4. After the next verified single-run report is parsed, decide whether the next code-backed change should target the sell-path blocker (ADX/ATR/session gates) or winner monetization (RR stages / dynamic TP extensions).
 
