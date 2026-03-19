@@ -1,3 +1,4 @@
+- 2026-03-19 10:44:00 Checked `C:\EAProject\reports` for `XAUUSD_RobiTrendEA_baseline_2024*`; only `XAUUSD_RobiTrendEA_baseline_2024-short-diagnostic.md` exists, while the actual baseline report export (`.htm`/`.html`/`.xml`) is still missing. That means the new current-focus run also lacks parseable tester artifacts, so the next meaningful step remains: wait for the first real baseline report file, then parse/update the diagnostic immediately instead of looping on unchanged watcher output.
 - 2026-03-19 10:32:40 Re-ran `Select-String -Pattern '[RobiTrendEA]'` over `mql4-logs/20260319.log` and `terminal-journal/20260319.log` (still zero hits), confirmed `logs/backtest-20260319-100920-metadata.json` remains `status="started"`, and noted that the folder `reports/short-arm-variant-20260319-v9` has not appeared yet; the instrumentation therefore remains blocked on the first runtime trace or official report before any telemetry parsing can happen.
 - 2026-03-19 10:22:30 Reran `python scripts/analyze_adx_distribution.py --variant short-arm-variant-20260319-v9 --thresholds 13,14,14.5,15,15.5,16,16.5,17,17.5 --log tester/logs/20260319.log --report-dir reports`; produced `reports/short-arm-variant-20260319-v9-adx-block-summary-20260319T092327Z.md` to keep the ADX gate snapshot current while waiting for the first runtime trace.
 - 2026-03-19 10:18:43 Forced `python scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 10:17 follow-up" --force`; ADX snapshot `reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T091843Z.md` and runtime status `reports/short-arm-variant-20260319-v9-runtime-status-20260319T101843Z.md` refreshed while both logs remain at 0 `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits plus 0 SL warnings, so the instrumentation still waits for the first runtime trace.
@@ -614,3 +615,13 @@ eports/short-arm-variant-20260319-v9-runtime-status-20260319T091259Z.md to keep 
 - 2026-03-19 10:27:55 Checked `mql4-logs/20260319.log` and `terminal-journal/20260319.log` with Select-String for `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` (none) and confirmed `tester/logs/20260319.log` still stops at line 34367 for `ADX filter blocked trade` (2025.03.27 03:45:00 UTC). Instrumentation remains blocked waiting for the first runtime trace before telemetry/report parsing can run.
 
 - 2026-03-19 10:31:06 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 10:35:30 Kurskorrektur nach festgefahrenem Monitoring:
+  - haengenden/unklaren Overnight-Lauf aktiv beendet statt weiter nur zu warten
+  - neuen klar benannten Backtest 'XAUUSD_RobiTrendEA_baseline_2024' gestartet (2024-01-01 bis 2024-12-31, XAUUSD M15)
+  - Ziel: wieder echte vergleichbare Reports erzeugen statt weiterer Snapshot-only-Schleifen
+
+- 2026-03-19 10:36:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+- 2026-03-19 10:58:00 Analyzed reports/StrategyTester.summary.json (2025.01.01�2025.03.31 slice) to verify the persistent 0 Sell trades, profit factor 0.73, average win +5.44 vs. average loss -7.41, and documented the findings plus hypotheses in reports/XAUUSD_RobiTrendEA_baseline_2024-short-diagnostic.md so the new baseline run has a reference for comparison.
+
+- 2026-03-19 10:41:11 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
