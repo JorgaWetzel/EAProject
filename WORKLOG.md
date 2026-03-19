@@ -305,4 +305,53 @@ equests/backtest-20260319-000211.ini now points at the variant. Will watch the p
 - 2026-03-19 00:41:46 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
 - 2026-03-19 00:46:46 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
-- 2026-03-18 23:59:00 Short-arm-variant trace: equests/backtest-20260319-000211.ini started the new run, but 	ester/logs/20260318.log still reports sessionSplit=1:7-11,1:12-17,friCutoff=1:16/UseSplitSessionWindows=1 in its Init complete fingerprint, so the relaxed preset has not yet been applied; waiting for eports/short-arm-variant-20260319.* plus the matching log tail before parsing.
+- 2026-03-18 23:59:00 Short-arm-variant trace: 
+equests/backtest-20260319-000211.ini started the new run, but 	ester/logs/20260318.log still reports sessionSplit=1:7-11,1:12-17,friCutoff=1:16/UseSplitSessionWindows=1 in its Init complete fingerprint, so the relaxed preset has not yet been applied; waiting for 
+eports/short-arm-variant-20260319.* plus the matching log tail before parsing.
+
+- 2026-03-19 00:51:45 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+- 2026-03-19 00:52:35 Diagnosed that the short-arm-variant fingerprint still logs the base session/ATR inputs because `scripts/Invoke-MT4Backtest.ps1` was pointing at the wrong INI; patched it to resolve the MT4 data-root `tester` folder and append missing inputs so `UseSplitSessionWindows=0`, `AvoidFridayLateSession=0`, `MinADXTrendStrength=18`, `MinRRForEMAFailureBear=0.75`, `MinBarsForExitBear=8`, `MinEMADeltaBear=0.015`, `MinATRRatioToBaselineBear=0.55` and `BearATRRelaxation=0.20` can be injected into `tester/XAUUSD_RobiTrendEA.ini` before the variant rerun.
+- 2026-03-19 00:52:50 Populated both the workspace and real MT4-data-root `tester/XAUUSD_RobiTrendEA.ini` files with the short-arm preset values (using a one-off helper), so the upcoming variant run inherits the relaxed session/ATR/ADX inputs as soon as the run starts.
+- 2026-03-19 00:54:00 Killed any lingering `terminal.exe` (taskkill /F /IM terminal.exe) to ensure the new short-arm variant run starts from a clean tester state.
+- 2026-03-19 00:55:00 Triggered `short-arm-variant-20260319-v3` via `scripts/Invoke-MT4Backtest.ps1 -SetFile presets\XAUUSD_RobiTrendEA_short-arm-variant-v5.set -ReportName short-arm-variant-20260319-v3` (`requests/backtest-20260319-005500.ini`). The helper copied the preset again, and `tester\XAUUSD_RobiTrendEA.ini` contains the relaxed inputs.
+- 2026-03-19 00:55:10 Observed in `tester/logs/20260319.log` that the new `Init complete` (line 11506) and the preceding `inputs:` line (11503) still list the baseline bundle (`UseSplitSessionWindows=1`, `AvoidFridayLateSession=1`, `MinATRRatioToBaselineBear=0.65`, `MinADXTrendStrength=22`, etc.). The variant values never materialized in the runtime input list, so the short-arm test cannot be validated yet; next step is to track down which INI/preset the tester actually loads and force the variant values there before rerunning/re-parsing.
+
+- 2026-03-19 00:56:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 01:01:12 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 01:06:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+- 2026-03-19 01:10:00 Script update: scripts/Invoke-MT4Backtest.ps1 now writes SetFile=tester\files\<name> before the Expert/TestExpertParameters entries so MT4 gets forced to load the requested preset; resynced PLAN/NEXT to make the next step rerunning the short-arm variant and confirming the new fingerprint before parsing telemetry.
+
+- 2026-03-19 01:11:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 01:16:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 01:21:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+- 2026-03-19 01:14:00 Script update: scripts/Invoke-MT4Backtest.ps1 now writes ExpertParameters pointing at the tester files entry so the short-arm variant set mirrors the file that the MT4 tester actually loads.
+- 2026-03-19 01:17:13 Short-arm variant rerun triggered via scripts/Invoke-MT4Backtest.ps1 -SetFile presets\\XAUUSD_RobiTrendEA_short-arm-variant-v5.set -ReportName short-arm-variant-20260319-v3; request 
+equests/backtest-20260319-011713.ini created and MT4 restarted after killing terminal.exe; current 	ester/logs/20260319.log inputs/Init complete still show the baseline bundle, so we are waiting for the relaxed fingerprint before parsing telemetry.
+
+- 2026-03-19 01:26:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+- 2026-03-18 23:58:00 Short-arm-variant log check: tester/logs/20260318.log zeigt die letzten Init-Zeilen (22:43, 23:01, 23:49, 23:50) komplett mit UseSplitSessionWindows=1/sessionSplit=1:7-11,1:12-17,friCutoff=1:16 plus baseline ATR/ADX numbers, was beweist: selbst nachdem scripts/Invoke-MT4Backtest.ps1 den Variant-Setfile kopierte und die INI mit ExpertParameters/TestExpertParameters=MQL4\Presets\XAUUSD_RobiTrendEA_short-arm-variant-v5.set startet, la�dt der Tester weiterhin den legacy bundle. Keine 
+eports/short-arm-variant-20260319.* existieren; wir warten auf den Report, damit die Telemetrie geparst werden kann.
+
+- 2026-03-19 01:23:30 Short-arm variant preset never loaded because the generated INI emitted 	ester\files with raw \t/\f escapes; patched scripts/Invoke-MT4Backtest.ps1 so SetFile/ExpertParameters/TestExpertParameters now double their slashes and plan to rerun the variant to confirm the relaxed fingerprint before parsing the new reports.
+
+- 2026-03-19 01:31:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+- 2026-03-19 01:32:00 Tools/INI work: traced the persistent baseline fingerprint to `tester/XAUUSD_RobiTrendEA.ex4.ini` and updated scripts/Invoke-MT4Backtest.ps1 so the preset overlay writes both `tester/XAUUSD_RobiTrendEA.ini` and `tester/XAUUSD_RobiTrendEA.ex4.ini`, ensuring the upcoming short-arm variant run can finally log the relaxed session/ATR/ADX bundle before parsing telemetry.
+- 2026-03-19 01:33:00 Script update: `scripts/Invoke-MT4Backtest.ps1` now treats the MT4 data-root tester folder as well, overlaying the requested preset across both the workspace and MT4-data-root `tester/XAUUSD_RobiTrendEA(.ex4).ini` copies before launch so the `Init complete` fingerprint can finally show the relaxed session/ATR/ADX bundle; next step is to rerun the short-arm variant and confirm the fingerprint before parsing telemetry.
+
+
+- 2026-03-19 01:36:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 01:41:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 01:46:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+- 2026-03-19 01:49:00 Script fix: scripts/Invoke-MT4Backtest.ps1 now references the MQL4\Presets path for SetFile/ExpertParameters, keeps TestExpertParameters pointing at tester\files, and wraps every Join-Path call inside the tester INI list so PowerShell no longer treats the commas as AdditionalChildPath; the improved overlay now applies the variant keys without throwing a ParameterBindingException.
+- 2026-03-19 01:55:00 Short-arm variant rerun: re-launched the M15 short-arm variant (short-arm-variant-20260319-v4) via the patched helper, monitored tester/logs/20260319.log until the new Init complete fingerprint logged sessionUTC=1-23, UseSplitSessionWindows=0/AvoidFridayLateSession=0, MinRRForEMAFailureBear=0.75/MinBarsForExitBear=8/MinEMADeltaBear=0.015, MinADXTrendStrength=18, BearATRRelaxation=0.20, and then stopped terminal once the fingerprint appeared so the next loop can let a full run finish and parse the telemetry.
+
+- 2026-03-19 01:51:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+- 2026-03-19 01:47:00 Verified short-arm-variant-20260319 log (tester/logs/20260319.log:28721-28741) now reports the flattened fingerprint with sessionUTC=1-23 and relaxed ATR/ADX/EMA-Failure values, but the following bars still emit ADX filter blocked trade. ADX=15.76, min=18.00 before reaching the Volatility gate even though later entries (lines 30391, 30403, 30411) log Volatility regime allowed bear trade. Documented the telemetry in 
+- 2026-03-19 01:47:00 Verified short-arm-variant-20260319 log (tester/logs/20260319.log:28721-28741) now reports the flattened fingerprint with sessionUTC=1-23 and relaxed ATR/ADX/EMA-Failure values, but the following bars still emit ADX filter blocked trade. ADX=15.76, min=18.00 before reaching the Volatility gate even though later entries (lines 30391, 30403, 30411) log Volatility regime allowed bear trade. Documented the telemetry in reports/ShortArmHypothesis.md, inserted the ADX-relax follow-up into PLAN.md, and updated NEXT.md to lower MinADXTrendStrengthBear (~16) before rerunning and parsing the new reports.
+- 2026-03-18 00:50:00 Short-arm-variant status check: 	ester/logs/20260318.log still shows the legacy Init complete fingerprint (sessionSplit=1:7-11,1:12-17,friCutoff=1:16 and UseSplitSessionWindows=1) despite the latest variant backtest request. No eports/short-arm-variant-20260319.* yet; staying on hold until we see the relaxed fingerprint before parsing.
