@@ -1,10 +1,6 @@
-# NEXT.md
-
 ## Next Concrete Steps
 
-1. Continue monitoring the `short-arm-variant-20260319-v5` run launched via `scripts/Invoke-MT4Backtest.ps1 -ReportName short-arm-variant-20260319-v5` (see `requests/backtest-20260319-022824.ini`) until `reports/short-arm-variant-20260319-v5.*` appear; verify the current `Init complete` fingerprint still shows the variant inputs (sessionUTC=1-23, MinATRRatioToBaselineBear=0.55, MinADXTrendStrengthBear=18, bearATRRelax=0.20) while the tail entries (e.g., `tester/logs/20260319.log:28722`‑`28741`) keep recording `ADX filter blocked trade. ADX=15.76, min=18.00`, so the ADX gate still prevents additional short signals despite the relaxed session window.
-2. After the run ends and the report files exist, execute `scripts/Parse-MT4Report.ps1` on `reports/short-arm-variant-20260319-v5.htm`, capture barsSinceEntry/emaDelta/ATR ratio/ADX telemetry, update `reports/ShortArmHypothesis.md` and `WORKLOG.md`, and assess whether the new statistics show true short activity or if the ADX filter still chokes the entries.
-3. If the telemetry still shows the ADX filter blocking at ADX≈15.7 despite `MinADXTrendStrengthBear=16`, prepare the follow-up variant (e.g., `MinADXTrendStrengthBear≈15` or an ADX relaxation) and include that rerun in the next validation wave, documenting the preset/INI paths so the next `reports/short-arm-variant-*.htm` can be compared immediately.
-
-## Rule
-Wenn ein Schritt abgeschlossen ist, diesen Eintrag sofort auf den nächsten konkreten Schritt aktualisieren statt auf den Nutzer zu warten.
+1. Keep the runtime-status file current: document the next chart reload or terminal restart (timestamp + exact steps) and rerun `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9` immediately afterwards. Last check 07:45 CEST still reported no new ADX blocks beyond tester/logs/20260319.log line 34367, no runtime fingerprint hits, and no SL-warning lines, so the snapshot remains in observation mode until `[RobiTrendEA]` lines finally appear.
+2. As soon as `terminal-journal/20260319.log` or `mql4-logs/20260319.log` emit `[RobiTrendEA]` or `build=2026-03-18_1502-live-verify`, rerun `scripts/Inspect-MT4ProfileEA.ps1` followed by `scripts/Parse-MT4Report.ps1` to capture barsSinceEntry, emaDelta, ATR and ADX telemetry and align it with the ADX-block statistics.
+3. Continue monitoring both log files for `Entry SL too tight` or `Invalid S/L or T/P` lines; if/when any occur, capture the exact log line, note the guard behavior, and reference it in `reports/short-arm-variant-20260319-v9-runtime-status-*.md` so the stop-distance checks stay visible.
+4. Keep the ADX-min snapshot workflow alive by rerunning `scripts/analyze_adx_min_distribution.py` for short-arm-variant-20260319-v9 whenever new ADX block rows appear, ensuring the min=18 vs. min=22 split stays documented until the telemetry run can be parsed.
