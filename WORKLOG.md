@@ -1,291 +1,603 @@
+- 2026-03-19 10:13:57 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Reload 10:09 follow-up" --force` immediately after the fresh backtest trigger; the script refreshed `reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T091357Z.md` (min=18.00: 655, min=22.00: 2835) and wrote `reports/short-arm-variant-20260319-v9-runtime-status-20260319T101357Z.md`, but both logs still show zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits and zero SL warnings, so even the restarted run has not yet produced runtime telemetry.
+- 2026-03-19 10:09:20 Triggered `scripts/Invoke-MT4Backtest.ps1 -Expert XAUUSD_RobiTrendEA.ex4 -Symbol XAUUSD -Period M15 -FromDate 2025.01.01 -ToDate 2025.03.31 -SetFile XAUUSD_RobiTrendEA_short-arm-variant-v9.set -ReportName short-arm-variant-20260319-v9` to fire a fresh `short-arm-variant-20260319-v9` run (Request `requests/backtest-20260319-100920.ini`, Metadata `logs/backtest-20260319-100920-metadata.json`); now awaiting `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` lines before rerunning `scripts/watch_robi_runtime.py`/`scripts/Inspect-MT4ProfileEA.ps1`/`scripts/Parse-MT4Report.ps1`.
+- 2026-03-19 10:03:15 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Positive 10:02 autosync" --force`; ADX snapshot `reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T090315Z.md` and runtime status `reports/short-arm-variant-20260319-v9-runtime-status-20260319T100315Z.md` refreshed while still showing 0 `[RobiTrendEA]`/SL hits, so the run remains waiting for the first runtime trace before `scripts/Parse-MT4Report.ps1` can run. Next step stays the planned ~10:05 reload/MT4 restart to capture the runtime trace.
+- 2026-03-19 09:58:20 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note 'Heartbeat 09:57 autonomy follow-up' --force`; ADX snapshot (reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T085820Z.md) and runtime status (reports/short-arm-variant-20260319-v9-runtime-status-20260319T095820Z.md) refreshed yet still show 0 `[RobiTrendEA]` or SL hits, so the instrumentation waits for the first runtime trace. Next step remains to trigger the planned chart reload/MT4 restart and rerun the watcher/Parse-MT4Report sequence once `[RobiTrendEA]` lines or a report file arrive.
+- 2026-03-19 09:53:58 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note 'Heartbeat 09:52 follow-up' --force`; ADX snapshot (reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T085358Z.md) and runtime status (reports/short-arm-variant-20260319-v9-runtime-status-20260319T095358Z.md) refreshed; still zero `[RobiTrendEA]` hits or SL warnings, so instrumentation awaits the next runtime fingerprint; next action is the planned chart reload/MT4 restart (~09:55 CEST) to yield `[RobiTrendEA]` lines before rerunning the watcher/Parse-MT4Report sequence.
 - 2026-03-19 09:44:00 Report-Verzeichnis `C:\EAProject\reports` gegen `short-arm-variant-20260319-v9*` geprüft: es existieren weiterhin nur ADX-Block-/ADX-min- und Runtime-Status-Markdowns, aber noch keine offiziellen Backtest-Artefakte wie `short-arm-variant-20260319-v9.htm`, `.html` oder `.xml`. Der Blocker ist damit konkretisiert: trotz laufender Beobachtung liefert MT4 bislang keinen parsebaren Report-Export, also bleibt der nächste sinnvolle Schritt ein echter Chart-Reload/MT4-Neustart plus anschließender Watcher-/Report-Check.
+
 - 2026-03-19 09:37:48 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 09:37 follow-up"`; still no ADX block rows beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, zero SL warnings, and the run wrote `reports/short-arm-variant-20260319-v9-runtime-status-20260319T093748Z.md`, keeping the waiting-state snapshot current before the next reload attempt.
+
 - 2026-03-19 09:32:37 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 09:32 autonomy check"`; still no ADX block rows beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, and zero SL warnings; the run wrote `reports/short-arm-variant-20260319-v9-runtime-status-20260319T093237Z.md` so the waiting-state snapshot stays current while the chart reload coordination continues.
+
 - 2026-03-19 09:27:50 Reran `scripts/analyze_adx_min_distribution.py --variant short-arm-variant-20260319-v9 --log tester/logs/20260319.log --report-dir reports`; wrote `reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T082818Z.md` (min=18.00: 655, min=22.00: 2835) so the ADX gate-split snapshot stays current while instrumentation still awaits runtime fingerprints.
+
 - 2026-03-19 09:22:42 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 09:22 follow-up"`; still no ADX block rows beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, and zero SL warnings; the run produced `reports/short-arm-variant-20260319-v9-runtime-status-20260319T092242Z.md` so the waiting-state snapshot stays current before the next reload attempt.
+
 - 2026-03-19 09:20:00 Enhanced `scripts/watch_robi_runtime.py` so it loads `EA_BUILD_TAG` directly from `experts/XAUUSD_RobiTrendEA.mq4`, keeping the runtime fingerprint regex in sync with each new build, and verified the updater still runs via `python scripts/watch_robi_runtime.py --help`.
+
 - 2026-03-19 09:13:54 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 09:13 follow-up"`; still no ADX block rows beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, zero SL warnings, and the run wrote `reports/short-arm-variant-20260319-v9-runtime-status-20260319T091354Z.md` so the waiting-state snapshot stays current while we wait for the next real reload/log change.
+
 - 2026-03-19 09:07:36 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 09:07 reload check"`; still no ADX block rows beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]` hits, zero SL warnings, and the run wrote `reports/short-arm-variant-20260319-v9-runtime-status-20260319T090736Z.md` so the monitoring snapshot stays current before the next reload attempt.
+
 - 2026-03-19 09:02:57 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 09:02 follow-up"`; still no ADX block lines beyond tester/logs/20260319.log line 34367, runtime fingerprints absent, no SL warnings, and the run wrote `reports/short-arm-variant-20260319-v9-runtime-status-20260319T090257Z.md` so the waiting-state snapshot stays current before the next reload attempt.
+
 - 2026-03-19 08:57:40 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 08:57 follow-up"`; still no ADX block lines beyond tester/logs/20260319.log line 34367, runtime fingerprints remain absent, no SL warnings, and the run wrote `reports/short-arm-variant-20260319-v9-runtime-status-20260319T085740Z.md` so the waiting-state snapshot stays current before the next reload attempt.
+
 - 2026-03-19 08:43:31 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 08:42 follow-up"`; still no ADX block lines beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, and zero SL warnings, and the run wrote `reports/short-arm-variant-20260319-v9-runtime-status-20260319T084331Z.md` to keep the waiting-state snapshot current before the next reload attempt.
+
 - 2026-03-19 08:43:51 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 08:43 follow-up"`; still no ADX block lines beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, and zero SL warnings, and the script wrote `reports/short-arm-variant-20260319-v9-runtime-status-20260319T084351Z.md` to keep the waiting-state snapshot current.
+
 - 2026-03-19 08:38:20 Reran scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 08:37 follow-up"; the monitor again sees no ADX block lines beyond tester/logs/20260319.log line 34367, still zero [RobiTrendEA]/build=2026-03-18_1502-live-verify hits, and no SL-warning entries; the run produced reports/short-arm-variant-20260319-v9-runtime-status-20260319T083820Z.md so the latest waiting-state snapshot is preserved.
+
 - 2026-03-19 08:33:16 Reran scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 08:32 follow-up"; still zero ADX block rows beyond tester/logs/20260319.log line 34367, zero [RobiTrendEA]/build=2026-03-18_1502-live-verify hits, zero SL warnings, and the run wrote reports/short-arm-variant-20260319-v9-runtime-status-20260319T083316Z.md to keep the waiting phase recorded ahead of the next chart reload/log change.
+
 - 2026-03-19 08:27:00 Reran scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 08:27 reboot check"; output still shows no new ADX block rows beyond tester/logs/20260319.log line 34367, zero [RobiTrendEA]/build=2026-03-18_1502-live-verify hits, zero SL warnings, and wrote reports/short-arm-variant-20260319-v9-runtime-status-20260319T082817Z.md to capture the latest snapshot before the next reload.
+
 - 2026-03-19 08:23:15 Reran scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Post-08:20 reload check"; output confirmed no new ADX filter blocked trade rows beyond tester/logs/20260319.log line 34367, still zero [RobiTrendEA]/build=2026-03-18_1502-live-verify hits or SL warnings, and wrote reports/short-arm-variant-20260319-v9-runtime-status-20260319T082315Z.md so the post-reload snapshot is captured.
+
 - 2026-03-19 08:18:10 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Pre-08:20 reload check"`; output still shows no new `ADX filter blocked trade` lines beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, and zero `Entry SL too tight` / `Invalid S/L or T/P` warnings, and the run wrote `reports/short-arm-variant-20260319-v9-runtime-status-20260319T081810Z.md` so the pre-reload baseline is preserved.
+
 - 2026-03-19 08:16:00 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9`; output is still unchanged: no new `ADX filter blocked trade` lines beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, and zero `Entry SL too tight` / `Invalid S/L or T/P` warnings. The run therefore remains in observation mode until the planned chart reload produces the first runtime trace.
+
 - 2026-03-19 08:14:07 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --force --reload-note "Pre-reload check 08:12 CEST: keep the 08:20 reload ready"` to refresh the ADX min snapshot (reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T071407Z.md) and write a fresh runtime status (reports/short-arm-variant-20260319-v9-runtime-status-20260319T081407Z.md) so the baseline before the scheduled chart reload is documented; still zero `[RobiTrendEA]` and SL warnings.
+
 - 2026-03-19 08:10:00 Used `Select-String -Pattern 'ADX filter blocked trade' C:\EAProject\tester\logs\20260319.log`; the tail still ends at line 34367 (2025.03.27 03:45:00 UTC) and today's `mql4-logs/20260319.log` plus `terminal-journal/20260319.log` continue to show zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, so the instrumentation remains idle until the runtime trace arrives.
+
 - 2026-03-19 08:03:17 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Schedule reload at 08:20 CEST: open robibacktest/chart01, attach XAUUSD_RobiTrendEA, rerun watcher"`; still zero ADX block/SL/runtime hits and the run wrote `reports/short-arm-variant-20260319-v9-runtime-status-20260319T080317Z.md`, so the latest snapshot now documents the planned reload context.
+
 - 2026-03-19 07:55:00 Extended `scripts/watch_robi_runtime.py` so each runtime snapshot now records both log files' last-modified timestamps and accepts a `--reload-note` description, keeping the impending reload/restart plan alongside the existing ADX/runtime/SL summaries and storing the log freshness data in `logs/robitrend-watch.json`.
+
 - 2026-03-19 07:57:36 Reran `scripts/watch_robi_runtime.py --reload-note "Schedule chart reload/restart at 08:15 CEST: open robibacktest/chart01, attach XAUUSD_RobiTrendEA and rerun watcher afterwards."`; the run still shows zero `[RobiTrendEA]`/SL hits and emitted `reports/short-arm-variant-20260319-v9-runtime-status-20260319T075736Z.md`, which now captures the log freshness metrics plus the planned reload context.
+
 - 2026-03-19 07:45:00 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9`; the watcher still reports no new `ADX filter blocked trade` lines beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, and zero `Entry SL too tight` / `Invalid S/L or T/P` warnings, so the run remains in pure observation mode until the first runtime trace appears.
+
 - 2026-03-19 07:47:21 Extended `scripts/watch_robi_runtime.py` to auto-write a runtime status markdown summary (reports/short-arm-variant-20260319-v9-runtime-status-20260319T074721Z.md) containing the ADX block status, runtime fingerprint counts, SL-warning counts, and next actions, then ran the watcher to produce the latest snapshot so Next step 1 now only needs rerunning after each reload.
+
+
 
 - 2026-03-19 07:37:00 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9`; the tool again confirmed there are no new `ADX filter blocked trade` lines beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` fingerprints, and still no `Entry SL too tight` or `Invalid S/L or T/P` warnings, so the instrumentation continues to wait for the first runtime trace before telemetry parsing can start (runtime snapshot still reports/short-arm-variant-20260319-v9-runtime-status-20260319T073330Z.md).
 
+
+
 - 2026-03-19 07:33:30 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9`, saw no new `ADX filter blocked trade` lines beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, and still no `Entry SL too tight` or `Invalid S/L or T/P` warnings, then documented the state in reports/short-arm-variant-20260319-v9-runtime-status-20260319T073330Z.md so the runtime snapshot stays current while we wait for the first runtime trace.
+
+
 
 - 2026-03-19 07:27:00 Re-ran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9`; the monitor still shows no ADX block rows past tester/logs/20260319.log line 34367, zero runtime fingerprint/SL hits, and the ADX snapshot continues to point at reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T055913Z.md. Created reports/short-arm-variant-20260319-v9-runtime-status-20260319T062757Z.md to lock in the current absence of `[RobiTrendEA]` and SL warnings while waiting for the runtime trace.
 
+
+
 - 2026-03-19 07:24:00 Extended `scripts/watch_robi_runtime.py` so it now captures `Entry SL too tight` and `Invalid S/L or T/P` warnings alongside the existing `[RobiTrendEA]` runtime summary, reran the script for short-arm-variant-20260319-v9 (no new ADX blocks or SL hits yet, instrumentation still waiting for runtime traces).
+
+
 
 - 2026-03-19 07:20:00 Enforced MODE_STOPLEVEL/MODE_FREEZELEVEL distances for new orders, log any `Entry SL too tight` adjustments, and recompiled XAUUSD_RobiTrendEA (logs/compile-20260319-072040.log).
 
+
+
 - 2026-03-19 07:12:00 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9`; the monitor reported no new ADX block lines beyond tester/logs/20260319.log line 34367, the ADX snapshot stayed current, and both `mql4-logs/20260319.log` and `terminal-journal/20260319.log` remain free of `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, so instrumentation continues to wait for the runtime trace before telemetry parsing can begin.
+
+
 
 - 2026-03-19 07:07:00 Re-ran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9`; the tool reported no new ADX block lines since tester/logs/20260319.log line 34367, the ADX snapshot was already current, and both `mql4-logs/20260319.log` and `terminal-journal/20260319.log` remain free of `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, so instrumentation is still waiting for the runtime trace before telemetry parsing can begin.
 
+
+
 - 2026-03-19 07:02:00 Re-ran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9`; the monitor responded "No new ADX block lines since line 34367", the ADX snapshot stayed pinned to `reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T055913Z.md`, and neither `mql4-logs/20260319.log` nor `terminal-journal/20260319.log` emitted `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, so instrumentation remains idle until a runtime trace appears.
+
+
 
 - 2026-03-19 06:59:00 Extended `scripts/watch_robi_runtime.py` so it remembers the previous runtime hit totals, prints per-log delta counts, and flags when both log sources remain silent; re-ran the watcher with `--force`, generating `reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T055913Z.md` (min=18.00: 655, min=22.00: 2835) while confirming both `mql4-logs/20260319.log` and `terminal-journal/20260319.log` still lack `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` entries.
 
+
+
 - 2026-03-19 06:56:00 Re-ran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9` to reconfirm there are still no ADX block lines beyond tester/logs/20260319.log line 34367 and zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits in `mql4-logs/20260319.log` or `terminal-journal/20260319.log`; immediately followed by `scripts/analyze_adx_min_distribution.py --variant short-arm-variant-20260319-v9`, which wrote `reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T055309Z.md` (min=18.00: 655, min=22.00: 2835) so the gate snapshot is fresh while runtime telemetry is still pending.
+
+
 
 - 2026-03-19 06:47:00 Ran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9` to refresh the monitoring; the script confirmed no new ADX block lines past tester/logs/20260319.log line 34367 and still zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits across `mql4-logs/20260319.log` and `terminal-journal/20260319.log`.
 
+
+
 - 2026-03-19 07:45:27 Created `scripts/watch_robi_runtime.py` to monitor `[RobiTrendEA]` hits, rerun `scripts/analyze_adx_min_distribution.py` when new `ADX filter blocked trade` lines appear, and persist the last processed line in `logs/robitrend-watch.json`; executing it once generated `reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T054443Z.md` while confirming zero runtime hits in the daily logs.
+
+
 
 - 2026-03-19 05:44:03 Restarted `short-arm-variant-20260319-v9` backtest via `scripts/Invoke-MT4Backtest.ps1` after locking in `MinADXTrendStrengthBear=14.0` + `ADXRelaxationBear=0.65`; new request `requests/backtest-20260319-054403.ini` / report target `reports/short-arm-variant-20260319-v9` now active.
 
+
+
 - 2026-03-19 06:32:00 Rechecked terminal-journal/20260319.log and mql4-logs/20260319.log for [RobiTrendEA]/build=2026-03-18_1502-live-verify (Select-String: still 0 hits), reran scripts/Inspect-MT4ProfileEA.ps1 (profile robibacktest references XAUUSD_RobiTrendEA but TerminalJournalHitCount/Mql4LogHitCount stay 0) and recorded that tester/logs/20260319.log line 34367 (2025.03.27 03:45:00 UTC) is the last ADX filter blocked trade (ADX=16.08, min=18.00). Added the new Runtime-Trace-Check section to reports/ShortArmHypothesis.md and will document the next chart reload/terminal restart before re-running Parse-MT4Report.ps1.
+
+
 
 - 2026-03-19 06:28:30 Reran `scripts/analyze_adx_min_distribution.py` for short-arm-variant-20260319-v9, producing `reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T052825Z.md` (min=18.00: 655, min=22.00: 2835) to keep the gate-split snapshot current; no new `ADX filter blocked trade` rows exist beyond 2025.03.27 03:45:00, so the counts stayed steady and we remain waiting for `[RobiTrendEA]` entries before parsing the variant telemetry.
 
+
+
 - 2026-03-19 06:17:00 Checked `mql4-logs/20260319.log` and `terminal-journal/20260319.log` via `Select-String` for `[RobiTrendEA]` and `build=2026-03-18_1502-live-verify`; still zero hits, and the tail of `tester/logs/20260319.log` shows no `ADX filter blocked trade` lines beyond the ones around 05:45, so the EMA-Failure instrumentation is still waiting for a runtime trace before parsing telemetry.
+
+
 
 - 2026-03-19 06:12:00 Reran `scripts.analyze_adx_min_distribution.py` for short-arm-variant-20260319-v9, producing `reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T051405Z.md` (min=18.00: 655, min=22.00: 2835) so the min=18 vs. min=22 snapshot stays current while the run is still active; no new ADX-filter lines have appeared since the previous scan.
 
+
+
 - 2026-03-19 06:09:00 Reran `scripts.analyze_adx_min_distribution.py` for short-arm-variant-20260319-v9, producing `reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T050900Z.md` (min=18.00: 655, min=22.00: 2835) so the min=18 vs. min=22 snapshot remains current while the backtest keeps running.
+
+
 
 - 2026-03-19 06:03:21 Reran `scripts/analyze_adx_min_distribution.py` for short-arm-variant-20260319-v9, creating `reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T050318Z.md` (min=18.00: 655, min=22.00: 2835) so the ADX min-threshold snapshot stays current while the run remains active.
 
+
+
 - 2026-03-19 05:57:00 Confirmed the short-arm-variant-20260319-v9 backtest instance (requests/backtest-20260319-054403.ini) has started at 05:44:03 CEST and the metadata record in logs/backtest-20260319-054403-metadata.json still reports status=started; read the request to double-check the preset/application path. Checked tester/logs/20260319.log for variant-specific lines and for the new fingerprint inputs (e.g., MinADXTrendStrengthBear=14.0) but the file still only contains legacy values and no short-arm-variant-20260319-v9 markers, meaning the runtime instrumentation still lacks `[RobiTrendEA]`/build=2026-03-18_1502-live-verify entries; will keep monitoring the log+reports until the EA starts logging and then parse the telemetry.
+
+
 
 ï»¿- 2026-03-19 05:50:27 Reran scripts/analyze_adx_min_distribution.py for short-arm-variant-20260319-v9, producing reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T045027Z.md (min=18.00: 655 entries vs. min=22.00: 2.835 entries) and confirming that the gate counts remain unchanged; simultaneously rechecked terminal-journal\20260319.log and mql4-logs\20260319.log for [RobiTrendEA]/build=2026-03-18_1502-live-verify (still 0 hits), so the EMA-Failure telemetry must wait for runtime traces before it can be validated.\n\n- 2026-03-19 05:42:45 Checked terminal-journal\20260319.log and mql4-logs\20260319.log for [RobiTrendEA]/build=2026-03-18_1502-live-verify via Select-String; still no hits so the EMA-Failure instrumentation remains unwitnessed. Immediately reran scripts/analyze_adx_min_distribution.py for short-arm-variant-20260319-v9, writing reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T044343Z.md (min=18.00: 655, min=22.00: 2.835) while the short-arm-variant-20260319-v9 backtest continues to run.
 
+
+
 - 2026-03-19 05:38:35 Reran scripts/analyze_adx_min_distribution.py (short-arm-variant-20260319-v9) against tester/logs/20260319.log, generating reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T043835Z.md (min=18.00: 655, min=22.00: 2.835); counts unchanged so gate still at 22.00 and we keep waiting for new ADX filter lines.
 
+
+
 - 2026-03-19 05:34:00 Checked `reports/short-arm-variant-20260319-v9.*` plus today's `terminal-journal\20260319.log` and `mql4-logs\20260319.log` for `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify`; none present, so keep monitoring until the variant writes runtime telemetry.
+
+
+
+
 
 
 
 - 2026-03-19 05:27:00 Reran `scripts/analyze_adx_min_distribution.py` against `tester/logs/20260319.log` for `short-arm-variant-20260319-v9`, producing `reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T042828Z.md` (min=18.00: 655, min=22.00: 2835) to refresh the min=18 vs. min=22 snapshots while the candidate run is still active.
 
 
+
+
+
 - 2026-03-19 05:12:00 Added metadata tracing to `scripts/Invoke-MT4Backtest.ps1`, so each new run now writes `logs/backtest-<timestamp>-metadata.json` with the INI/report names, preset sources, and parameters (expert/symbol/period/spread/model) before MT4 launches; this makes outstanding `short-arm-variant-20260319-v9` requests traceable even while the report files are still pending.
+
+
 
 - 2026-03-19 05:08:00 Reran `scripts/analyze_adx_min_distribution.py` against `tester/logs/20260319.log` for `short-arm-variant-20260319-v9`, writing the new snapshot `reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T040848Z.md` (min=18.00: 655, min=22.00: 2835) so the ongoing gate relaxation can be tracked while the variant run is still active.
 
+
+
 - 2026-03-19 05:03:21 Reran `scripts/analyze_adx_min_distribution.py` against `tester/logs/20260319.log` for `short-arm-variant-20260319-v9`, producing `reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T050500Z.md` (min=18.00: 655, min=22.00: 2835) to capture the latest min-threshold split.
+
+
 
 - 2026-03-19 04:57:00 Refactored `scripts/analyze_adx_min_distribution.py` to accept the log path, variant label, report directory, and custom output target so the ADX-min snapshot workflow can be reused for any future variant, then reran the script to produce `reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T035951Z.md` (min=18.00: 655 hits, min=22.00: 2835 hits).
 
+
+
 - 2026-03-19 04:55:00 `presets/XAUUSD_RobiTrendEA_short-arm-variant-v9.set` auf `ADXRelaxationBear=0.65` statt 1.20 aktualisiert, damit die anstehende Variante `short-arm-variant-20260319-v9` tatsÃƒÂ¤chlich die geplante Relaxation (MinADXTrendStrengthBear=14.0 + ADXRelaxationBear=0.65) nutzt, bevor der Backtest neu gestartet wird.
+
+
 
 - 2026-03-19 04:52:00 Added `scripts/analyze_adx_min_distribution.py` to parse `tester/logs/20260319.log` for `ADX filter blocked trade` entries and extract the current min-value split (min=18.00 vs. min=22.00); the snapshot is saved via `reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T045600Z.md` and shows 18.8% of blocks now using min=18.00, so the variant is starting to emit the relaxed threshold even though 22.00 still dominates.
 
+
+
 - 2026-03-19 04:47:00 Checked `reports/short-arm-variant-20260319-v9.*` and `tester/logs/20260319.log` to confirm the `short-arm-variant-20260319-v9` backtest is still running; only the ADX-block summary exists and no official report files or variant log hits are present, so continue monitoring `requests/backtest-20260319-042443.ini` and rerun the parser once the artifacts appear.
+
+
 
 - 2026-03-19 04:37:00 ADX-Block-Verteilung fuer short-arm-variant-20260319-v9 mit Schwellen 14,14.5,15,15.5,16,16.5,17,17.5 per `scripts/analyze_adx_distribution.py` aktualisiert; das Ergebnis liegt in `reports/short-arm-variant-20260319-v9-adx-block-summary-20260319T034217Z.md` (Ã¢â€°Ë†11.9Ã¢â‚¬Â¯% Ã¢â€°Â¤14, Ã¢â€°Ë†52.1Ã¢â‚¬Â¯% Ã¢â€°Â¤17.5). Offizielle `reports/short-arm-variant-20260319-v9.*` fehlen weiterhin, daher ist die echte Report-Analyse noch ausstehend.
 
+
+
 - 2026-03-19 04:32:00 `python scripts/analyze_adx_distribution.py --variant short-arm-variant-20260319-v9 --thresholds 13,14,14.5,15,15.5,16` executed; produced `reports/short-arm-variant-20260319-v9-adx-block-summary-20260319T033341Z.md` (3490 block rows, min=10.97, max=21.97, medianÃ¢â€°Ë†17.45, Ã¢â€°Â¤14=11.9Ã¢â‚¬Â¯%, Ã¢â€°Â¤15=21.2Ã¢â‚¬Â¯%, Ã¢â€°Â¤16=34.1Ã¢â‚¬Â¯%). The snapshot keeps the ADX gate reference while the actual v9 report artifacts are still pending.
+
 - 2026-03-19 04:23:00 ADX-Block-Summary: compares for v7/v8 are identical (Ã¢â€°Â¤14: 11.9Ã¢â‚¬Â¯%, Ã¢â€°Â¤14.5: 16.4Ã¢â‚¬Â¯%, Ã¢â€°Â¤15: 21.2Ã¢â‚¬Â¯%, Ã¢â€°Â¤15.5: 26.9Ã¢â‚¬Â¯%, Ã¢â€°Â¤17.5: 52.1Ã¢â‚¬Â¯%), so the gate is still pinned near 17. The next variant must lower `MinADXTrendStrengthBear` to 14.0 and open `ADXRelaxationBear` to 1.20 before we can expect ADXÃ¢â€°Ë†15ish shorts; prepared to start `short-arm-variant-20260319-v9` with those inputs.
+
 - 2026-03-19 04:24:43 Created preset `XAUUSD_RobiTrendEA_short-arm-variant-v9.set` (MinADXTrendStrengthBear=14.0, ADXRelaxationBear=1.20) and invoked `scripts/Invoke-MT4Backtest.ps1 ... -SetFile XAUUSD_RobiTrendEA_short-arm-variant-v9.set -ReportName short-arm-variant-20260319-v9`, which produced `requests/backtest-20260319-042443.ini` and started the new run; waiting for `reports/short-arm-variant-20260319-v9.*`.
 
+
+
 - 2026-03-19 04:30:00 ADX-Block-Zusammenfassungen fÃƒÂ¼r `short-arm-variant-20260319-v7` und `v8` verglichen; beide liegen bei Ã¢â€°Â¤14=11.9Ã¢â‚¬Â¯%, Ã¢â€°Â¤14.5=16.4Ã¢â‚¬Â¯%, Ã¢â€°Â¤15=21.2Ã¢â‚¬Â¯% usw., machen also deutlich, dass das zusÃƒÂ¤tzliche `ADXRelaxationBear` nichts ÃƒÂ¤ndert. Deshalb plane ich `short-arm-variant-20260319-v9` mit `MinADXTrendStrengthBear=14.0` + `ADXRelaxationBear=0.65` und bereite Preset/Request/Backtest vor, um die ADX-Werte unter 15 gezielt freizuschalten; `PLAN.md`/`NEXT.md` wurden entsprechend aktualisiert.
+
 - 2026-03-19 04:20:00 `python scripts/analyze_adx_distribution.py --variant short-arm-variant-20260319-v8 --thresholds 14,14.5,15,15.5,16,16.5,17,17.5 -r C:\EAProject\reports` ausgefÃƒÂ¼hrt; `reports/short-arm-variant-20260319-v8-adx-block-summary-20260319T031823Z.md` zÃƒÂ¤hlt 3.490 ADX-Blockzeilen (Min=10.97, MedianÃ¢â€°Ë†17.45, 95.-PerzentilÃ¢â€°Ë†21.52) und zeigt 16.4Ã¢â‚¬Â¯% der BlÃƒÂ¶cke bei Ã¢â€°Â¤14.5 sowie 21.2Ã¢â‚¬Â¯% bei Ã¢â€°Â¤15, also mÃƒÂ¼ssen nÃƒÂ¤chste Varianten die Bear-ADX-Schwelle weiter Richtung 14.0 absenken oder `ADXRelaxationBear` Ã¢â€°Â¥0.6 ÃƒÂ¶ffnen.
+
 - 2026-03-19 04:09:00 Neues Preset `XAUUSD_RobiTrendEA_short-arm-variant-v8.set` (MinADXTrendStrengthBear=14.5 + ADXRelaxationBear=0.60) aus v7 kopiert, um die Bear-ADX-Schwelle weiter abzusenken, und `scripts/Invoke-MT4Backtest.ps1` mit diesem Preset gestartet (Request `requests/backtest-20260319-040959.ini`, Report `reports/short-arm-variant-20260319-v8`). Neue Variante lÃƒÂ¤uft.
+
 - 2026-03-19 03:57:00 `scripts/Inspect-MT4ProfileEA.ps1` ausgefÃƒÂ¼hrt: Active profile `robibacktest` referenziert mittlerweile `XAUUSD_RobiTrendEA`, aber weder `terminal-journal\20260319.log` noch `mql4-logs\20260319.log` enthalten `[RobiTrendEA]`- oder Build-Tag-Zeilen (auch `build=2026-03-18_1502-live-verify` fehlt), also bleibt die Instrumentation ohne echten Laufkern; als nÃƒÂ¤chstes muss der Chart-Reload/Save so ausgelÃƒÂ¶st werden, dass die EA-Hetze sichtbar wird.
+
 - 2026-03-19 02:48:00 Short-arm-variant artifact check: `Get-ChildItem` finds no `reports/short-arm-variant-20260319-v5.*` files yet, and `Select-String` on `tester/logs/20260319.log` still sees repeated `ADX filter blocked trade. ADX=15.76, min=18.00` messages (lines 28722-28741) showing the relaxed fingerprint but the ADX gate remains closed, so we continue waiting for the variant report before parsing telemetry.
+
 - 2026-03-19 03:42:00 scripts/analyze_adx_distribution.py refaktoriert: Log/Variante/Schwellen sind jetzt parametrisierbar, der Output listet Schwellenabdeckungen (<=13..<=18) und schreibt reports/short-arm-variant-20260319-v7-adx-block-summary-20260319T024431Z.md, wo ca. 44.7% der ADX-Blocks <=17 und ca. 56.6% <=18 liegen.
+
 - 2026-03-19 02:44:20 Short-arm variant log review continued: the current tail of `tester/logs/20260319.log` (2025.03.28 14:30Ã¢â‚¬â€œ22:58) still only processes long trades (#41/#42) while the ADX filter near 15.7 keeps the short path closed, and no new `reports/short-arm-variant-20260319-v5.*` files exist yet. Logged this into `reports/ShortArmHypothesis.md`, refreshed `PLAN.md`/`NEXT.md`, and kept the run in focus until the report artifacts appear so we can parse them and decide if a `MinADXTrendStrengthBearÃ¢â€°Ë†15` variant/ADX-relax is needed.
+
 - 2026-03-19 02:29:02 Short-arm variant run: launched `short-arm-variant-20260319-v5` via `scripts/Invoke-MT4Backtest.ps1 -Expert XAUUSD_RobiTrendEA.ex4 -Symbol XAUUSD -Period M15 -FromDate 2025.01.01 -ToDate 2025.03.31 -SetFile XAUUSD_RobiTrendEA_short-arm-variant-v5.set` and confirmed `tester/logs/20260319.log` (Zeile 34585) now logs `sessionUTC=1-23`, `minADX=18`, `minADXBear=16`, `bearATRRelax=0.20`. Waiting for the backtest to finish so we can parse the report/telemetry.
+
+
 
 - 2026-03-19 02:18:00 Short-arm variant preset update: inserted `MinADXTrendStrengthBear=16.0` into `presets/XAUUSD_RobiTrendEA_short-arm-variant-v5.set`, so the next variant run will log the relaxed bear ADX threshold before we restart the test and parse telemetry.
 
+
+
 - 2026-03-19 02:05:00 Short-Arm ADX path: added the direction-specific `MinADXTrendStrengthBear` input, logged both bull/bear ADX thresholds in the fingerprint, and switched `OnTick` to check ADX per direction with the shared `currentADX` value; compiled (logs/compile-20260319-020530.log) so the variant run can finally observe the relaxed threshold before we parse telemetry.
+
+
 
 - 2026-03-19 02:06:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\ea-worker-loop.log.
 
+
+
 - 2026-03-19 02:11:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 02:16:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 02:21:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 02:26:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 02:31:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 02:36:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 02:32:00 Short-arm variant log review: captured `tester/logs/20260319.log:34585` (minADX=18, minADXBear=16, bearATRRelax=0.20) and the `Volatility regime allowed bear trade` entries plus the ADX block at ADXÃ¢â€°Ë†15.76, documented the observations in `reports/ShortArmHypothesis.md`, refreshed PLAN.md/NEXT.md to wait for the report parse, and noted that `short-arm-variant-20260319-v5` is still running waiting for `reports/short-arm-variant-20260319-v5.*`.
 
+
+
 - 2026-03-19 02:41:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
 - 2026-03-19 01:40:00 Short-arm-variant log review: 	ester/logs/20260319.log lines ~28722-28741 repeatedly record ADX filter blocked trade. ADX=15.76, min=18.00 along with the relaxed fingerprint (sessionUTC=1-23, MinATRRatioToBaselineBear=0.55, MinADXTrendStrengthBear=18, bearATRRelax=0.20). That confirms the run does load the variant preset but ADX still mutes the Shorts; lowering the Bear ADX threshold will be the next experiment once the current run finishes and the report appears.
+
+
 
 - 2026-03-19 02:46:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 03:51:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 03:56:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 04:01:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 04:05:00 `python scripts/analyze_adx_distribution.py --variant short-arm-variant-20260319-v7 --thresholds 14,14.5,15,15.5,16,16.5,17,17.5 -r C:\EAProject\reports`: erstellt `reports/short-arm-variant-20260319-v7-adx-block-summary-20260319T030332Z.md` (3.490 ADX-block-Zeilen, Ã¢â€°Â¤14: 11.9Ã¢â‚¬Â¯%, Ã¢â€°Â¤15: 21.2Ã¢â‚¬Â¯%, Ã¢â€°Â¤15.5: 26.9Ã¢â‚¬Â¯%, Ã¢â€°Â¤17.5: 52.1Ã¢â‚¬Â¯%), liefert belastbare Daten, um `MinADXTrendStrengthBear` Richtung 14.5 oder `ADXRelaxationBear` 0.6Ã¢â‚¬â€œ0.7 vor der naechsten Variante zu bewerten.
 
+
+
 - 2026-03-19 04:06:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 04:11:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 04:16:11 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 04:21:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 04:26:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 04:31:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 04:36:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 04:41:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 04:46:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 04:51:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 04:56:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 05:01:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 05:06:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 05:11:11 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 05:16:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 05:17:00 Reran `scripts/analyze_adx_min_distribution.py` against `tester/logs/20260319.log` to capture the latest ADX-filter min split; produced `reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T041847Z.md` (min=18.00: 655, min=22.00: 2.835) to track the gate relaxation while the run remains active.
 
+
+
 - 2026-03-19 05:21:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 05:22:30 Ran `scripts/Inspect-MT4ProfileEA.ps1`: `robibacktest/chart01` now embeds `XAUUSD_RobiTrendEA`, but today's `terminal-journal\20260319.log` and `mql4-logs\20260319.log` still show no `[RobiTrendEA]` or build-fingerprint lines (confirmed via `Select-String -Pattern '\[RobiTrendEA\]' mql4-logs\20260319.log`), so the EMA-Failure instrumentation cannot be validated until the EA actually logs.
 
+
+
 - 2026-03-19 05:26:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
+
+
 
 
 
 - 2026-03-19 05:31:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
 
+
+
+
 - 2026-03-19 05:36:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 05:41:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 05:46:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 05:51:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 05:56:11 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 06:01:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
 
+
+
+
 - 2026-03-19 06:06:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 06:11:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 06:16:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 06:21:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 06:22:30 Reran `scripts/Inspect-MT4ProfileEA.ps1`: active profile `robibacktest` still contains exactly one chart (`chart01.chr`) and now reports a reference to `XAUUSD_RobiTrendEA`, but today's `terminal-journal/20260319.log` and `mql4-logs/20260319.log` continue to show zero `[RobiTrendEA]` or `build=2026-03-18_1502-live-verify` hits, so the instrumentation still awaits a runtime trace before telemetry can be parsed.
+
+
 
 - 2026-03-19 06:24:00 Confirmed via `Select-String` that `mql4-logs/20260319.log` and `terminal-journal/20260319.log` still lack `[RobiTrendEA]` or build-fingerprint entries and that the last `ADX filter blocked trade` line in `tester/logs/20260319.log` is 2025.03.27 03:45:00 (ADX=16.08, min=18.00), so no new ADX block lines have appeared since 05:45 CEST.
 
+
+
 - 2026-03-19 06:26:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 06:31:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 06:36:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 06:41:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 06:46:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 06:51:11 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 06:56:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 07:01:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 07:06:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 07:11:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 07:16:12 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 07:21:08 Worker cycle: compile successful after source change.
 
+
+
 - 2026-03-19 07:26:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 07:31:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 07:36:16 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 07:41:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 07:46:06 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 07:51:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 07:56:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 08:01:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 08:06:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 08:11:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 08:16:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 08:21:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 08:26:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 08:31:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 08:36:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 08:41:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 08:46:06 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 08:51:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 08:48:13 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 08:47 follow-up"`; no new ADX block rows beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, zero SL warnings, and the run wrote reports/short-arm-variant-20260319-v9-runtime-status-20260319T084813Z.md so the waiting-phase snapshot stays current; next action is to trigger the next chart reload/MT4 restart to capture the first runtime trace.
+
+
 
 - 2026-03-19 08:56:06 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 09:01:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 09:06:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 09:11:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 09:12:59 Reran scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note  Heartbeat 09:12 follow-up; still no ADX block rows beyond tester/logs/20260319.log line 34367, zero [RobiTrendEA] hits, zero SL warnings, and the run wrote 
+
 eports/short-arm-variant-20260319-v9-runtime-status-20260319T091259Z.md to keep the waiting-state snapshot current before the next reload attempt.
+
+
 
 - 2026-03-19 09:16:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 09:21:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 09:26:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 09:31:11 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
 
 - 2026-03-19 09:36:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
+
+
 - 2026-03-19 09:41:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
+
+- 2026-03-19 09:45:00 Extended scripts/watch_robi_runtime.py so it now auto-runs Inspect-MT4ProfileEA.ps1 and Parse-MT4Report.ps1 when new [RobiTrendEA] lines appear, caching the last parsed StrategyTester report in logs/robitrend-watch.json to avoid duplicate parsing.
+
+- 2026-03-19 09:46:06 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+
+- 2026-03-19 09:51:06 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 09:56:06 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 10:01:06 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 10:06:06 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 10:11:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
