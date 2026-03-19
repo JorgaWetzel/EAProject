@@ -1,5 +1,12 @@
+# NEXT.md
+
 ## Next Concrete Steps
 
-1. Keep the post-10:09 restart in focus: the immediate follow-up watcher run at 10:13 CEST refreshed `reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T091357Z.md` and `reports/short-arm-variant-20260319-v9-runtime-status-20260319T101357Z.md`, but still found zero `[RobiTrendEA]`/build hits and zero SL warnings. The next concrete step is therefore to wait for the first real log/report change after `requests/backtest-20260319-100920.ini`; as soon as any `[RobiTrendEA]` / `build=2026-03-18_1502-live-verify` entry or actual report file appears, rerun `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Reload 10:09 follow-up" --force`, then `scripts/Inspect-MT4ProfileEA.ps1` and `scripts/Parse-MT4Report.ps1` to align barsSinceEntry/emaDelta/ATR/ADX with the ADX-block counts.
-2. Continue scanning `mql4-logs/20260319.log` and `terminal-journal/20260319.log` for `Entry SL too tight` or `Invalid S/L or T/P` lines, documenting the full log line and guard behavior; keep each runtime status snapshot updated with the latest counts (the watcher already tracks them).
-3. Keep the ADX-min distribution snapshot current (latest: `reports/short-arm-variant-20260319-v9-adx-min-dist-20260319T090315Z.md`); rerun `scripts/analyze_adx_min_distribution.py --variant short-arm-variant-20260319-v9` whenever new `ADX filter blocked trade` rows appear in `tester/logs/20260319.log` so the min=18.00 vs. min=22.00 split stays documented while the official report artifacts are still pending.
+1. Laufenden Backtest `XAUUSD_RobiTrendEA_baseline_2024` fertig werden lassen und den Report sofort aus `reports/` + `tester\logs` auswerten.
+2. Direkt danach einen zweiten Vergleichslauf fuer 2024-07-01 bis 2025-03-31 oder eine gezielte Short-Arm-Variante starten, statt erneut in Monitoring ohne neue Reports zu verfallen.
+3. Die echte Report-Serie gegen das Hauptproblem auswerten: 0 Sell-Trades und durchschnittlicher Gewinn kleiner als durchschnittlicher Verlust.
+4. Danach den Bear-Entry-/Trendpfad gezielt lockern oder die Short-Variante sauber als Experiment aufsetzen.
+5. Danach Gewinner-Monetarisierung weiter verbessern und den naechsten Test sofort wieder fahren.
+
+## Rule
+Warten auf denselben unveraenderten Lauf/Logzustand gilt nicht als Fortschritt. Wenn ein Lauf haengt oder keine neuen Artefakte liefert, aktiv abbrechen und einen neuen klaren Test starten.
