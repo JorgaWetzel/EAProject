@@ -2,9 +2,9 @@
 
 ## Next Concrete Steps
 
-1. Monitor the short-arm variant run artifacts: wait for `reports/short-arm-variant-20260319.*` and the matching lines in `tester/logs/20260319.log` to finally show the relaxed fingerprint (`UseSplitSessionWindows=0`, `AvoidFridayLateSession=0`, `MinATRRatioToBaselineBear=0.55`, `MinADXTrendStrength=18`, `bearATRRelax=0.20`, variant EMA-Failure inputs). Until that fingerprint appears, any parsed telemetry reflects the legacy bundle, so hold off on parsing.  
-2. Once the variant fingerprint is confirmed, run `scripts/Parse-MT4Report.ps1` on the new report, capture telemetries (barsSinceEntry, emaDelta, ATR ratio, Winner TP extension, Sell logs) and document them in `reports/ShortArmHypothesis.md` plus `WORKLOG.md`.  
-3. After the short-arm variant path is finally unblocked, continue the broader validation/backtest study (`XAUUSD_RobiTrendEA_validation_2024_2025`, winner monetization, EMA-Failure checks) to keep making tangible progress.
+1. Continue monitoring the `short-arm-variant-20260319-v5` run launched via `scripts/Invoke-MT4Backtest.ps1 -ReportName short-arm-variant-20260319-v5` (see `requests/backtest-20260319-022824.ini`) until `reports/short-arm-variant-20260319-v5.*` appear; verify the current `Init complete` fingerprint still shows the variant inputs (sessionUTC=1-23, MinATRRatioToBaselineBear=0.55, MinADXTrendStrengthBear=18, bearATRRelax=0.20) while the tail entries (e.g., `tester/logs/20260319.log:28722`‑`28741`) keep recording `ADX filter blocked trade. ADX=15.76, min=18.00`, so the ADX gate still prevents additional short signals despite the relaxed session window.
+2. After the run ends and the report files exist, execute `scripts/Parse-MT4Report.ps1` on `reports/short-arm-variant-20260319-v5.htm`, capture barsSinceEntry/emaDelta/ATR ratio/ADX telemetry, update `reports/ShortArmHypothesis.md` and `WORKLOG.md`, and assess whether the new statistics show true short activity or if the ADX filter still chokes the entries.
+3. If the telemetry still shows the ADX filter blocking at ADX≈15.7 despite `MinADXTrendStrengthBear=16`, prepare the follow-up variant (e.g., `MinADXTrendStrengthBear≈15` or an ADX relaxation) and include that rerun in the next validation wave, documenting the preset/INI paths so the next `reports/short-arm-variant-*.htm` can be compared immediately.
 
 ## Rule
-Wenn ein Schritt abgeschlossen ist, diesen Eintrag sofort auf den naechsten konkreten Schritt aktualisieren statt auf den Nutzer zu warten.
+Wenn ein Schritt abgeschlossen ist, diesen Eintrag sofort auf den nächsten konkreten Schritt aktualisieren statt auf den Nutzer zu warten.
