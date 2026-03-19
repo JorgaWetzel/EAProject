@@ -1,3 +1,4 @@
+- 2026-03-19 14:25:00 Reran `python scripts/watch_backtest_reports.py --variants XAUUSD_RobiTrendEA_baseline_2024 comparison-20240701-20250331-rerun-20260319-1308`; even after roughly an hour the two refreshed runs still show no `StrategyTester.*` under either report folder, while `logs/backtest-20260319-131951-metadata.json` and `logs/backtest-20260319-131958-metadata.json` remain stuck at `status="started"`. `reports/backtest-status-latest.md` was refreshed, and the blocker is now explicit: the current MT4 batch is hanging long past the previous 20-minute grace window, so the next intervention must stop waiting on these exact two runs and switch to a more direct export-path diagnosis or another controlled single-run restart.
 - 2026-03-19 13:22:40 Ran `python scripts/watch_backtest_reports.py --variants XAUUSD_RobiTrendEA_baseline_2024 comparison-20240701-20250331-rerun-20260319-1308`; still no StrategyTester.* under either report folder and both metadata files (`logs/backtest-20260319-131951-metadata.json`, `logs/backtest-20260319-131958-metadata.json`) remain `status="started"`, so the snapshot in `reports/backtest-status-latest.md` now points at two artifactless runs. Plan: let the current jobs run for another ~20 minutes and only then terminate/restart the one that still hasn't produced a StrategyTester export, avoiding another idle poll loop.
 - 2026-03-19 13:20:30 After `scripts/watch_backtest_reports.py --variants XAUUSD_RobiTrendEA_baseline_2024 comparison-20240701-20250331-rerun-20260319-1308` still reported both variants `status="started"` with missing StrategyTester files, terminated `terminal.exe` (PID 65160), relaunched the baseline (logs/backtest-20260319-131951-metadata.json) and comparison (logs/backtest-20260319-131958-metadata.json) backtests via `scripts/Invoke-MT4Backtest.ps1`, and reran the watcher so `reports/backtest-status-latest.md` now references the refreshed metadata entries waiting for the StrategyTester output.
 - 2026-03-19 13:20:00 Nach dem Kill von `terminal.exe` (PID 12556) die hängenden Runs gestoppt, `XAUUSD_RobiTrendEA_baseline_2024` (logs/backtest-20260319-131438-metadata.json) und die neue Vergleichsvariante `comparison-20240701-20250331-rerun-20260319-1308` (logs/backtest-20260319-131445-metadata.json) mit `scripts/Invoke-MT4Backtest.ps1` neu gestartet und danach `python scripts/watch_backtest_reports.py --variants XAUUSD_RobiTrendEA_baseline_2024 comparison-20240701-20250331-rerun-20260319-1308` ausgeführt; `reports/backtest-status-latest.md` dokumentiert beide Runs als `status="started"` ohne StrategyTester.* und wartet auf die Artefakte.
@@ -732,3 +733,27 @@ eports/short-arm-variant-20260319-v9-runtime-status-20260319T091259Z.md to keep 
 - 2026-03-19 13:21:06 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
 - 2026-03-19 13:26:05 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 13:31:06 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 13:36:05 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 13:41:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 13:46:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 13:51:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 13:56:06 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 14:01:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 14:06:05 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 14:11:06 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 14:16:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 14:21:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 14:26:06 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
