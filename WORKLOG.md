@@ -1,3 +1,8 @@
+- 2026-03-19 09:13:54 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 09:13 follow-up"`; still no ADX block rows beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, zero SL warnings, and the run wrote `reports/short-arm-variant-20260319-v9-runtime-status-20260319T091354Z.md` so the waiting-state snapshot stays current while we wait for the next real reload/log change.
+- 2026-03-19 09:07:36 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 09:07 reload check"`; still no ADX block rows beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]` hits, zero SL warnings, and the run wrote `reports/short-arm-variant-20260319-v9-runtime-status-20260319T090736Z.md` so the monitoring snapshot stays current before the next reload attempt.
+- 2026-03-19 09:02:57 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 09:02 follow-up"`; still no ADX block lines beyond tester/logs/20260319.log line 34367, runtime fingerprints absent, no SL warnings, and the run wrote `reports/short-arm-variant-20260319-v9-runtime-status-20260319T090257Z.md` so the waiting-state snapshot stays current before the next reload attempt.
+- 2026-03-19 08:57:40 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 08:57 follow-up"`; still no ADX block lines beyond tester/logs/20260319.log line 34367, runtime fingerprints remain absent, no SL warnings, and the run wrote `reports/short-arm-variant-20260319-v9-runtime-status-20260319T085740Z.md` so the waiting-state snapshot stays current before the next reload attempt.
+- 2026-03-19 08:43:31 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 08:42 follow-up"`; still no ADX block lines beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, and zero SL warnings, and the run wrote `reports/short-arm-variant-20260319-v9-runtime-status-20260319T084331Z.md` to keep the waiting-state snapshot current before the next reload attempt.
 - 2026-03-19 08:43:51 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 08:43 follow-up"`; still no ADX block lines beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, and zero SL warnings, and the script wrote `reports/short-arm-variant-20260319-v9-runtime-status-20260319T084351Z.md` to keep the waiting-state snapshot current.
 - 2026-03-19 08:38:20 Reran scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 08:37 follow-up"; the monitor again sees no ADX block lines beyond tester/logs/20260319.log line 34367, still zero [RobiTrendEA]/build=2026-03-18_1502-live-verify hits, and no SL-warning entries; the run produced reports/short-arm-variant-20260319-v9-runtime-status-20260319T083820Z.md so the latest waiting-state snapshot is preserved.
 - 2026-03-19 08:33:16 Reran scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 08:32 follow-up"; still zero ADX block rows beyond tester/logs/20260319.log line 34367, zero [RobiTrendEA]/build=2026-03-18_1502-live-verify hits, zero SL warnings, and the run wrote reports/short-arm-variant-20260319-v9-runtime-status-20260319T083316Z.md to keep the waiting phase recorded ahead of the next chart reload/log change.
@@ -249,3 +254,20 @@
 - 2026-03-19 08:36:08 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
 
 - 2026-03-19 08:41:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 08:46:06 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 08:51:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 08:48:13 Reran `scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note "Heartbeat 08:47 follow-up"`; no new ADX block rows beyond tester/logs/20260319.log line 34367, zero `[RobiTrendEA]`/`build=2026-03-18_1502-live-verify` hits, zero SL warnings, and the run wrote reports/short-arm-variant-20260319-v9-runtime-status-20260319T084813Z.md so the waiting-phase snapshot stays current; next action is to trigger the next chart reload/MT4 restart to capture the first runtime trace.
+
+- 2026-03-19 08:56:06 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 09:01:07 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 09:06:09 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 09:11:10 Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log.
+
+- 2026-03-19 09:12:59 Reran scripts/watch_robi_runtime.py --variant short-arm-variant-20260319-v9 --reload-note  Heartbeat 09:12 follow-up; still no ADX block rows beyond tester/logs/20260319.log line 34367, zero [RobiTrendEA] hits, zero SL warnings, and the run wrote 
+eports/short-arm-variant-20260319-v9-runtime-status-20260319T091259Z.md to keep the waiting-state snapshot current before the next reload attempt.
