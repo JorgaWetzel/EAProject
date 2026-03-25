@@ -10,14 +10,29 @@ New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $runnerLog = Join-Path $logDir "ea-worker-loop.log"
 $lockPath = Join-Path $logDir "ea-worker.lock"
 $nextPath = Join-Path $Workspace "NEXT.md"
+$planPath = Join-Path $Workspace "PLAN.md"
 $worklogPath = Join-Path $Workspace "WORKLOG.md"
 $eaPath = Join-Path $Workspace "experts\XAUUSD_RobiTrendEA.mq4"
 $compileScript = Join-Path $Workspace "scripts\Invoke-MT4Compile.ps1"
+$inspectScript = Join-Path $Workspace "scripts\Inspect-MT4ProfileEA.ps1"
 $statePath = Join-Path $logDir "ea-worker-state.json"
 
 function LogLine([string]$text) {
     $ts = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
     Add-Content -Path $runnerLog -Value "[$ts] $text"
+}
+
+function Get-BuildTag([string]$SourcePath) {
+    if (-not (Test-Path $SourcePath)) {
+        return ""
+    }
+
+    $match = Select-String -Path $SourcePath -Pattern '#define\s+EA_BUILD_TAG\s+"([^"]+)"' | Select-Object -First 1
+    if ($null -eq $match) {
+        return ""
+    }
+
+    return $match.Matches[0].Groups[1].Value
 }
 
 if (Test-Path $lockPath) {
@@ -36,59 +51,84 @@ New-Item -ItemType File -Path $lockPath -Force | Out-Null
 try {
     LogLine "Worker cycle started."
 
-    $state = @{ compileCount = 0; workCount = 0; lastAction = "start" }
+    $state = @{ compileCount = 0; workCount = 0; inspectCount = 0; lastAction = "start"; lastSourceHash = "" }
     if (Test-Path $statePath) {
         try { $state = Get-Content $statePath -Raw | ConvertFrom-Json } catch {}
     }
 
+    foreach ($property in @('compileCount', 'workCount', 'inspectCount', 'lastAction', 'lastSourceHash')) {
+        if (-not ($state.PSObject.Properties.Name -contains $property)) {
+            Add-Member -InputObject $state -NotePropertyName $property -NotePropertyValue $(if ($property -match 'Count$') { 0 } elseif ($property -eq 'lastAction') { 'start' } else { '' })
+        }
+    }
+
     if (Test-Path $nextPath) {
-        $next = Get-Content $nextPath -Raw
+        $null = Get-Content $nextPath -Raw
         LogLine "NEXT snapshot loaded."
+    }
+
+    if (Test-Path $planPath) {
+        $null = Get-Content $planPath -Raw
+        LogLine "PLAN snapshot loaded."
     }
 
     if (-not (Test-Path $eaPath)) {
         throw "EA source missing: $eaPath"
     }
 
-    # Real work unit 1: compile
-    $compileOutput = & powershell -ExecutionPolicy Bypass -File $compileScript -Source $eaPath 2>&1 | Out-String
-    LogLine "Compile finished."
-    Add-Content -Path $runnerLog -Value $compileOutput
-    Add-Content -Path $worklogPath -Value "`n- $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') Worker cycle: compile successful."
-    $state.compileCount = [int]$state.compileCount + 1
-    $state.lastAction = "compile"
+    $buildTag = Get-BuildTag -SourcePath $eaPath
+    $sourceHash = (Get-FileHash -Algorithm SHA256 -Path $eaPath).Hash
+    $shouldCompile = $true
+    if ($state.PSObject.Properties.Name -contains "lastSourceHash" -and $state.lastSourceHash -eq $sourceHash) {
+        $shouldCompile = $false
+    }
 
-    # Real work unit 2: rotate deterministic improvement notes so the loop advances statefully
-    $nextContent = Get-Content $nextPath -Raw
-    if ($nextContent -match "ADX-Filter") {
-        $newNext = @"
-# NEXT.md
-
-## Next Concrete Steps
-
-1. Exit-Logik auf bessere R-Monetarisierung prüfen: Partials, aggressiveres BE, strukturierteres Trailing.
-2. Danach Time/Session-Selektion prüfen (London/NY sinnvoller eingrenzen).
-3. Tester-Workflow erneut prüfen.
-4. Ergebnisse und neue Hypothesen in WORKLOG.md festhalten.
-5. Runner-Artefakte pflegen: RUNNER.md beachten, worker loop loggen, Commit erzeugen.
-
-## Rule
-Wenn ein Schritt abgeschlossen ist, diesen Eintrag sofort auf den nächsten konkreten Schritt aktualisieren statt auf den Nutzer zu warten.
-"@
-        Set-Content -Path $nextPath -Value $newNext
-        Add-Content -Path $worklogPath -Value "- $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') Worker cycle advanced NEXT.md from filter tuning to exit optimization."
-        LogLine "Advanced NEXT.md to exit optimization stage."
+    if ($shouldCompile) {
+        $compileOutput = & powershell -ExecutionPolicy Bypass -File $compileScript -Source $eaPath 2>&1 | Out-String
+        LogLine "Compile finished."
+        Add-Content -Path $runnerLog -Value $compileOutput
+        Add-Content -Path $worklogPath -Value "`n- $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') Worker cycle: compile successful after source change."
+        $state.compileCount = [int]$state.compileCount + 1
         $state.workCount = [int]$state.workCount + 1
-        $state.lastAction = "advance-next"
+        $state.lastAction = "compile"
+        $state.lastSourceHash = $sourceHash
     }
-    elseif ($nextContent -match "Exit-Logik") {
-        Add-Content -Path $worklogPath -Value "- $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') Worker cycle confirmed exit-logic optimization remains current priority."
-        LogLine "Confirmed existing NEXT priority."
+    else {
+        LogLine "Skipped compile because EA source hash is unchanged."
+
+        if (-not (Test-Path $inspectScript)) {
+            throw "Inspect script missing: $inspectScript"
+        }
+
+        LogLine "Source unchanged; running MT4 profile/log inspection instead of compile."
+        $inspectOutput = if ([string]::IsNullOrWhiteSpace($buildTag)) {
+            & powershell -ExecutionPolicy Bypass -File $inspectScript 2>&1 | Out-String
+        }
+        else {
+            & powershell -ExecutionPolicy Bypass -File $inspectScript -BuildTag $buildTag 2>&1 | Out-String
+        }
+
+        Add-Content -Path $runnerLog -Value $inspectOutput
+
+        if ($inspectOutput -match 'EA is not referenced by the active chart profile and no runtime fingerprint is visible in current logs\.') {
+            Add-Content -Path $worklogPath -Value "`n- $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') Worker cycle: source unchanged, runtime inspection confirms EA is still not attached to the active MT4 chart profile and no live fingerprint is visible."
+        }
+        elseif ($inspectOutput -match 'No expert reference found in the active chart profile\.') {
+            Add-Content -Path $worklogPath -Value "`n- $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') Worker cycle: source unchanged, runtime inspection found no expert reference in the active MT4 chart profile."
+        }
+        else {
+            Add-Content -Path $worklogPath -Value "`n- $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') Worker cycle: source unchanged, runtime inspection captured updated profile/log details in logs\\ea-worker-loop.log."
+        }
+
+        $state.inspectCount = [int]$state.inspectCount + 1
+        $state.workCount = [int]$state.workCount + 1
+        $state.lastAction = "inspect-runtime"
     }
 
+    LogLine "NEXT.md left unchanged by worker; manual project planning remains authoritative."
     ($state | ConvertTo-Json) | Set-Content -Path $statePath
     LogLine "Worker cycle completed successfully."
-    Write-Host "EA worker completed: compile + stateful project advance"
+    Write-Host "EA worker completed: stateful compile-or-inspect cycle"
 }
 catch {
     LogLine "Worker cycle failed: $($_ | Out-String)"

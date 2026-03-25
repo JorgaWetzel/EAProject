@@ -1,0 +1,42 @@
+# MT4 compiled binaries (third-party EAs - not our source)
+experts/*.ex4
+!experts/XAUUSD_RobiTrendEA.ex4
+!experts/XAUUSD_RobiTrendEA_backup_*.ex4
+
+# MT4 runtime data
+tester/
+mql4-logs/
+terminal-journal/
+terminal-logs/
+files/
+include/
+libraries/
+profiles/
+
+# Logs (runtime, not results)
+logs/*.log
+logs/ea-worker-loop.log
+logs/ea-worker-state.json
+logs/robitrend-watch.json
+logs/backtest-report-watch.json
+logs/chart01-strings-*.txt
+logs/profile-inspect-*.log
+
+# Temp/scratch files
+tmp_*.py
+scripts/__pycache__/
+patch_helpers.diff
+
+# OpenClaw internal
+.openclaw/
+
+# Large MT4 data files
+*.fxt
+*.hst
+*.dat
+mqlcache.dat
+experts/mqlcache.dat
+
+# Third-party preset files (not our EA)
+presets/IceFX.NewsInfo.ex4
+presets/VR Lollipop@free_fx_pro_robotest.ex4

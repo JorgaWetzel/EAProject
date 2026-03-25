@@ -1,0 +1,25 @@
+{
+  "projectRoot": "C:\\EAProject",
+  "wslProjectRoot": "/mnt/c/EAProject",
+  "mt4": {
+    "name": "RoboForex MT4 Terminal 2",
+    "root": "C:\\Program Files (x86)\\RoboForex MT4 Terminal 2",
+    "dataRoot": "C:\\Users\\JorgaWetzel\\AppData\\Roaming\\MetaQuotes\\Terminal\\A742C20D3CB9E226FCACC967FB1262C8",
+    "terminalExe": "C:\\Program Files (x86)\\RoboForex MT4 Terminal 2\\terminal.exe",
+    "metaeditorExe": "C:\\Program Files (x86)\\RoboForex MT4 Terminal 2\\metaeditor.exe"
+  },
+  "paths": {
+    "experts": "C:\\EAProject\\experts",
+    "include": "C:\\EAProject\\include",
+    "libraries": "C:\\EAProject\\libraries",
+    "files": "C:\\EAProject\\files",
+    "presets": "C:\\EAProject\\presets",
+    "profiles": "C:\\EAProject\\profiles",
+    "mql4Logs": "C:\\EAProject\\mql4-logs",
+    "terminalJournal": "C:\\EAProject\\terminal-journal",
+    "reports": "C:\\EAProject\\reports",
+    "logs": "C:\\EAProject\\logs",
+    "requests": "C:\\EAProject\\requests",
+    "results": "C:\\EAProject\\results"
+  }
+}

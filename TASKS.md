@@ -12,6 +12,8 @@ Entwickle den bestehenden XAUUSD/Forex-EA systematisch in Richtung einer robuste
 - Jede sinnvolle Änderung dokumentieren.
 - Nach Codeänderungen: kompilieren.
 - Nach sinnvollen Meilensteinen: Test-/Auswertungspfad vorbereiten oder ausführen.
+- Pflege `PLAN.md` als laufende Aufgabenliste und `NEXT.md` als aktuellen Fokus.
+- Beende keine Runde mit bloßem Recompile derselben Version ohne neue Erkenntnis.
 - Folge zusätzlich strikt den Regeln in RUNNER.md.
 
 ### Current Priorities

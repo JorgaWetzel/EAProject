@@ -1,17 +1,20 @@
-# USER.md - About Your Human
+# USER.md
 
-_Learn about the person you're helping. Update this as you go._
+- Name: Jorga Wetzel
+- Anrede: Jorga
+- Timezone: Europe/Zurich
 
-- **Name:** Jorga Wetzel
-- **What to call them:** Jorga
-- **Pronouns:** _(optional)_
-- **Timezone:** Europe/Rome
-- **Notes:** Verheiratet. Lebt in Italien. Hat zwei Hunde. Ist Informatiker. Erwartet einen technisch starken, möglichst autonomen Assistenten, der selbstständig Lösungen sucht, nicht bei jeder Kleinigkeit nachfragt und an Tasks dranbleibt, bis eine brauchbare Lösung gefunden ist.
+## Arbeitskontext
 
-## Context
+- nutzt OpenClaw als lokalen Arbeitsagenten auf diesem Windows-Host
+- Schwerpunkt ist MT4/MQL4
+- moechte, dass der Agent direkt auf EAs, Logs, Reports und Testskripte zugreifen kann
+- erwartet konkrete technische Hilfe statt generischer Assistenten-Floskeln
 
-Arbeitet an diversen technischen Projekten. Baut sich seine Arbeitsumgebung mit OpenClaw/EAProject auf. Bevorzugt einen umsetzungsstarken, hartnäckigen Arbeitsstil: Task übergeben, selbstständig recherchieren, iterieren und möglichst autonom zur Lösung kommen.
+## Wichtige Host-Bezuege
 
----
-
-The more you know, the better you can help. But remember — you're learning about a person, not building a dossier. Respect the difference.
+- Projektroot: `C:\EAProject`
+- aktive MT4-Dateninstanz:
+  `C:\Users\JorgaWetzel\AppData\Roaming\MetaQuotes\Terminal\A742C20D3CB9E226FCACC967FB1262C8`
+- aktive MT4-Installation:
+  `C:\Program Files (x86)\RoboForex MT4 Terminal 2`

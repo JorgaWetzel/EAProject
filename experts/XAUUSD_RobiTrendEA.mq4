@@ -17,10 +17,18 @@ input double RRStage2LockRR = 0.50;
 input double RRStage3 = 2.0;
 input double RRStage3LockRR = 1.00;
 input double TrailStartRR = 1.5;
+input bool EnableWinnerTakeProfitExtension = true;
+input double WinnerExtensionTriggerRR = 2.3;
+input double WinnerExtendedTakeProfitRR = 3.5;
 input bool AllowPartialClose = false;
 input double PartialLotMultiplier = 2.0;
 input bool UseExitOnEMAFailure = true;
-input double ExitEMAFailureMinRR = 0.80;
+input double MinRRForEMAFailure = 0.90;
+input int MinBarsForExit = 12;
+input double MinEMADelta = 0.03;
+input double MinRRForEMAFailureBear = 0.80;
+input int MinBarsForExitBear = 10;
+input double MinEMADeltaBear = 0.025;
 input double TrailATRMult = 1.2;
 input int Slippage = 30;
 input int MagicNumber = 26031701;
@@ -55,16 +63,22 @@ input int CooldownBarsAfterExit = 2;
 input bool UseVolatilityRegimeFilter = true;
 input int VolatilityBaselineLookback = 20;
 input double MinATRRatioToBaseline = 0.85;
+input double MinATRRatioToBaselineBear = 0.65;
+input double BearATRRelaxation = 0.05;
 input double MaxATRRatioToBaseline = 1.80;
 input bool UseADXFilter = true;
 input int ADXPeriod = 14;
 input double MinADXTrendStrength = 22.0;
+input double MinADXTrendStrengthBear = 18.0;
+input double ADXRelaxationBear = 0.0;
 input bool EnableDebugLogs = true;
 
 static datetime lastBarTime = 0;
 static datetime lastClosedTradeTime = 0;
 static double partialActivationLot = 0;
 static bool startupContextLogged = false;
+static double lastATRRatio = 0;
+static bool lastATRRatioValid = false;
 
 void DebugLog(string message)
 {
@@ -90,7 +104,15 @@ string BuildFingerprint()
       + ", magic=" + IntegerToString(MagicNumber)
       + ", " + sessionDescriptor
       + ", emaFailure=" + IntegerToString(UseExitOnEMAFailure)
-      + ", emaFailureMinRR=" + DoubleToStr(ExitEMAFailureMinRR, 2);
+      + ", emaFailureMinRR=" + DoubleToStr(MinRRForEMAFailure, 2)
+      + ", emaFailureMinRRBear=" + DoubleToStr(MinRRForEMAFailureBear, 2)
+      + ", emaFailureMinBars=" + IntegerToString(MinBarsForExit)
+      + ", emaFailureMinBarsBear=" + IntegerToString(MinBarsForExitBear)
+      + ", emaFailureMinDelta=" + DoubleToStr(MinEMADelta, Digits + 2)
+      + ", emaFailureMinDeltaBear=" + DoubleToStr(MinEMADeltaBear, Digits + 2)
+      + ", minADX=" + DoubleToStr(MinADXTrendStrength, 2)
+      + ", minADXBear=" + DoubleToStr(MinADXTrendStrengthBear, 2)
+      + ", bearATRRelax=" + DoubleToStr(BearATRRelaxation, 2);
 }
 
 int OnInit()
@@ -110,6 +132,17 @@ int OnInit()
    else
       DebugLog("Partial close " + partialState + ": broker min lot unknown.");
 
+   if(EnableWinnerTakeProfitExtension)
+   {
+      DebugLog("Winner TP extension active: triggerRR=" + DoubleToStr(WinnerExtensionTriggerRR, 2) + ", targetRR=" + DoubleToStr(WinnerExtendedTakeProfitRR, 2));
+      if(WinnerExtendedTakeProfitRR <= WinnerExtensionTriggerRR)
+         DebugLog("Warning: Winner TP target <= triggerRR; extension will never fire.");
+   }
+   else
+   {
+      DebugLog("Winner TP extension disabled.");
+   }
+
    DebugLog("Init complete. " + BuildFingerprint() + ". Waiting for next new bar before evaluating entries.");
    return(INIT_SUCCEEDED);
 }
@@ -123,6 +156,17 @@ bool IsNewBar()
       return true;
    }
    return false;
+}
+
+int BarsSinceEntry(datetime openTime)
+{
+   int periodSec = PeriodSeconds(EntryTF);
+   if(openTime <= 0 || periodSec <= 0)
+      return 0;
+   datetime now = TimeCurrent();
+   if(now <= openTime)
+      return 0;
+   return MathMax(0, (int)((now - openTime) / periodSec));
 }
 
 bool IsHourInsideWindow(int hourUTC, int startHourUTC, int endHourUTC)
@@ -204,6 +248,33 @@ double GetBrokerMinStopDistance()
    double freezeLevelPoints = MarketInfo(Symbol(), MODE_FREEZELEVEL);
    double bufferPoints = MathMax(stopLevelPoints, freezeLevelPoints) + 10;
    return bufferPoints * Point;
+}
+
+double EnforceEntrySLDistance(int orderType, double price, double stopLoss, double minStopDistance)
+{
+   if(minStopDistance <= 0)
+      return stopLoss;
+
+   if(orderType == OP_BUY)
+   {
+      double required = NormalizeDouble(price - minStopDistance, Digits);
+      if(stopLoss > required)
+      {
+         DebugLog("Entry SL too tight for buy. adjusted from " + DoubleToStr(stopLoss, Digits + 2) + " to " + DoubleToStr(required, Digits + 2) + " (minDistance=" + DoubleToStr(minStopDistance, 2) + ")");
+         return required;
+      }
+   }
+   else if(orderType == OP_SELL)
+   {
+      double required = NormalizeDouble(price + minStopDistance, Digits);
+      if(stopLoss < required)
+      {
+         DebugLog("Entry SL too tight for sell. adjusted from " + DoubleToStr(stopLoss, Digits + 2) + " to " + DoubleToStr(required, Digits + 2) + " (minDistance=" + DoubleToStr(minStopDistance, 2) + ")");
+         return required;
+      }
+   }
+
+   return stopLoss;
 }
 
 bool IsLotStepAligned(double lots)
@@ -318,36 +389,73 @@ double AverageATR(int tf, int startShift, int lookback)
    return sum / count;
 }
 
-bool VolatilityRegimeOK()
+void CaptureVolatilityRatio()
 {
+   lastATRRatioValid = false;
    if(!UseVolatilityRegimeFilter)
-      return true;
+      return;
 
    double currentATR = GetATR(TrendTF, 1);
    double baselineATR = AverageATR(TrendTF, 2, VolatilityBaselineLookback);
    if(currentATR <= 0 || baselineATR <= 0)
+      return;
+
+   lastATRRatio = currentATR / baselineATR;
+   lastATRRatioValid = true;
+}
+
+bool VolatilityRegimeOKForDirection(bool isBear)
+{
+   if(!UseVolatilityRegimeFilter || !lastATRRatioValid)
       return true;
 
-   double atrRatio = currentATR / baselineATR;
-   bool ok = (atrRatio >= MinATRRatioToBaseline && atrRatio <= MaxATRRatioToBaseline);
-   if(!ok)
-      DebugLog("Volatility regime blocked trade. ATR ratio=" + DoubleToStr(atrRatio, 2) + ", allowed=" + DoubleToStr(MinATRRatioToBaseline, 2) + "-" + DoubleToStr(MaxATRRatioToBaseline, 2));
+   double minRatio = isBear ? MathMax(0.0, MinATRRatioToBaselineBear - BearATRRelaxation) : MinATRRatioToBaseline;
+   double maxRatio = MaxATRRatioToBaseline;
+   bool ok = (lastATRRatio >= minRatio && lastATRRatio <= maxRatio);
+
+   if(isBear)
+   {
+      if(ok)
+         DebugLog("Volatility regime allowed bear trade. ATR ratio=" + DoubleToStr(lastATRRatio, 2) + ", allowed=" + DoubleToStr(minRatio, 2) + "-" + DoubleToStr(maxRatio, 2) + ", relax=" + DoubleToStr(BearATRRelaxation, 2));
+      else
+         DebugLog("Volatility regime blocked bear trade. ATR ratio=" + DoubleToStr(lastATRRatio, 2) + ", required>=" + DoubleToStr(minRatio, 2) + ", max=" + DoubleToStr(maxRatio, 2) + ", relax=" + DoubleToStr(BearATRRelaxation, 2));
+   }
+   else if(!ok)
+   {
+      DebugLog("Volatility regime blocked bull trade. ATR ratio=" + DoubleToStr(lastATRRatio, 2) + ", allowed=" + DoubleToStr(minRatio, 2) + "-" + DoubleToStr(maxRatio, 2));
+   }
+
    return ok;
 }
 
-bool ADXTrendStrengthOK()
+bool ADXTrendStrengthOK(bool isBear, double adxValue)
 {
    if(!UseADXFilter)
       return true;
 
-   double adxMain = iADX(Symbol(), TrendTF, ADXPeriod, PRICE_CLOSE, MODE_MAIN, 1);
-   if(adxMain <= 0)
+   if(adxValue <= 0)
       return true;
 
-   bool ok = (adxMain >= MinADXTrendStrength);
-   if(!ok)
-      DebugLog("ADX filter blocked trade. ADX=" + DoubleToStr(adxMain, 2) + ", min=" + DoubleToStr(MinADXTrendStrength, 2));
-   return ok;
+   double required = isBear ? MinADXTrendStrengthBear : MinADXTrendStrength;
+   string label = isBear ? "bear" : "bull";
+   if(adxValue >= required)
+      return true;
+
+   if(isBear && ADXRelaxationBear > 0)
+   {
+      double relaxedThreshold = MathMax(0.0, MinADXTrendStrengthBear - ADXRelaxationBear);
+      if(adxValue >= relaxedThreshold)
+      {
+         DebugLog("ADX relaxation allowed bear trade. ADX=" + DoubleToStr(adxValue, 2)
+                  + ", relaxedThreshold=" + DoubleToStr(relaxedThreshold, 2)
+                  + ", baseMin=" + DoubleToStr(MinADXTrendStrengthBear, 2)
+                  + ", relax=" + DoubleToStr(ADXRelaxationBear, 2));
+         return true;
+      }
+   }
+
+   DebugLog("ADX filter blocked " + label + " trade. ADX=" + DoubleToStr(adxValue, 2) + ", min=" + DoubleToStr(required, 2));
+   return false;
 }
 
 bool HasCooldown()
@@ -489,8 +597,12 @@ void OpenBuy()
    RefreshRates();
    double atr = GetATR(EntryTF, 1);
    double swingLow = iLow(Symbol(), EntryTF, 1);
+   double minStopDistance = GetBrokerMinStopDistance();
    double stopDist = MathMax(atr * StopATRMult, Ask - swingLow + atr * 0.15);
+   if(minStopDistance > 0)
+      stopDist = MathMax(stopDist, minStopDistance);
    double sl = NormalizeDouble(Ask - stopDist, Digits);
+   sl = EnforceEntrySLDistance(OP_BUY, Ask, sl, minStopDistance);
    double tp = NormalizeDouble(Ask + stopDist * TakeProfitRR, Digits);
    double lots = CalcLots(stopDist);
    if(lots <= 0)
@@ -506,8 +618,12 @@ void OpenSell()
    RefreshRates();
    double atr = GetATR(EntryTF, 1);
    double swingHigh = iHigh(Symbol(), EntryTF, 1);
+   double minStopDistance = GetBrokerMinStopDistance();
    double stopDist = MathMax(atr * StopATRMult, swingHigh - Bid + atr * 0.15);
+   if(minStopDistance > 0)
+      stopDist = MathMax(stopDist, minStopDistance);
    double sl = NormalizeDouble(Bid + stopDist, Digits);
+   sl = EnforceEntrySLDistance(OP_SELL, Bid, sl, minStopDistance);
    double tp = NormalizeDouble(Bid - stopDist * TakeProfitRR, Digits);
    double lots = CalcLots(stopDist);
    if(lots <= 0)
@@ -531,6 +647,48 @@ bool ModifyOrderSL(int ticket, double openPrice, double newSL, double takeProfit
    return true;
 }
 
+bool ModifyOrderTP(int ticket, double openPrice, double stopLoss, double newTP, color arrowColor)
+{
+   bool ok = OrderModify(ticket, openPrice, stopLoss, newTP, 0, arrowColor);
+   if(!ok)
+   {
+      int err = GetLastError();
+      DebugLog("OrderModify (TP) failed. ticket=" + IntegerToString(ticket) + ", err=" + IntegerToString(err));
+      ResetLastError();
+      return false;
+   }
+   return true;
+}
+
+bool TryExtendWinnerTakeProfit(bool isBuy, double openPrice, double risk, double rrNow)
+{
+   if(!EnableWinnerTakeProfitExtension || rrNow < WinnerExtensionTriggerRR)
+      return false;
+
+   double currentTP = OrderTakeProfit();
+   double desiredTP = isBuy ? openPrice + risk * WinnerExtendedTakeProfitRR : openPrice - risk * WinnerExtendedTakeProfitRR;
+   desiredTP = NormalizeDouble(desiredTP, Digits);
+
+   if(isBuy)
+   {
+      if(desiredTP <= currentTP + Point)
+         return false;
+   }
+   else
+   {
+      if(desiredTP >= currentTP - Point)
+         return false;
+   }
+
+   color arrowColor = isBuy ? clrMagenta : clrOrange;
+   if(ModifyOrderTP(OrderTicket(), openPrice, OrderStopLoss(), desiredTP, arrowColor))
+   {
+      DebugLog("Winner TP extended. ticket=" + IntegerToString(OrderTicket()) + ", rr=" + DoubleToStr(rrNow, 2) + ", targetRR=" + DoubleToStr(WinnerExtendedTakeProfitRR, 2));
+      return true;
+   }
+   return false;
+}
+
 bool ExitOrderNow(int ticket, double lots, double closePrice, color arrowColor)
 {
    bool ok = OrderClose(ticket, lots, closePrice, Slippage, arrowColor);
@@ -545,25 +703,25 @@ bool ExitOrderNow(int ticket, double lots, double closePrice, color arrowColor)
    return true;
 }
 
-bool BuyEMAFailureExit(double rrNow)
+bool BuyEMAFailureExit(double rrNow, double emaFast, double close1, double open1, int barsSinceEntry, double emaDelta)
 {
-   if(!UseExitOnEMAFailure || rrNow < ExitEMAFailureMinRR)
+   if(!UseExitOnEMAFailure
+      || rrNow < MinRRForEMAFailure
+      || barsSinceEntry < MinBarsForExit
+      || emaDelta < MinEMADelta)
       return false;
 
-   double emaFast = iMA(Symbol(), EntryTF, FastEMA, 0, MODE_EMA, PRICE_CLOSE, 1);
-   double close1 = iClose(Symbol(), EntryTF, 1);
-   double open1 = iOpen(Symbol(), EntryTF, 1);
    return (close1 < emaFast && close1 < open1);
 }
 
-bool SellEMAFailureExit(double rrNow)
+bool SellEMAFailureExit(double rrNow, double emaFast, double close1, double open1, int barsSinceEntry, double emaDelta)
 {
-   if(!UseExitOnEMAFailure || rrNow < ExitEMAFailureMinRR)
+   if(!UseExitOnEMAFailure
+      || rrNow < MinRRForEMAFailureBear
+      || barsSinceEntry < MinBarsForExitBear
+      || emaDelta < MinEMADeltaBear)
       return false;
 
-   double emaFast = iMA(Symbol(), EntryTF, FastEMA, 0, MODE_EMA, PRICE_CLOSE, 1);
-   double close1 = iClose(Symbol(), EntryTF, 1);
-   double open1 = iOpen(Symbol(), EntryTF, 1);
    return (close1 > emaFast && close1 > open1);
 }
 
@@ -614,12 +772,24 @@ void ManageTrades()
          if(risk <= 0) continue;
          double rrNow = (Bid - OrderOpenPrice()) / risk;
 
-         if(BuyEMAFailureExit(rrNow))
+         if(UseExitOnEMAFailure)
          {
-            DebugLog("EMA failure exit triggered for buy. ticket=" + IntegerToString(OrderTicket()) + ", rr=" + DoubleToStr(rrNow, 2));
-            if(ExitOrderNow(OrderTicket(), OrderLots(), Bid, clrBlue))
-               continue;
+            double emaFast = iMA(Symbol(), EntryTF, FastEMA, 0, MODE_EMA, PRICE_CLOSE, 1);
+            double close1 = iClose(Symbol(), EntryTF, 1);
+            double open1 = iOpen(Symbol(), EntryTF, 1);
+            double emaDelta = NormalizeDouble(emaFast - close1, Digits + 2);
+            int barsSinceEntry = BarsSinceEntry(OrderOpenTime());
+            if(BuyEMAFailureExit(rrNow, emaFast, close1, open1, barsSinceEntry, emaDelta))
+            {
+               DebugLog("EMA failure exit triggered for buy. ticket=" + IntegerToString(OrderTicket()) + ", rr=" + DoubleToStr(rrNow, 2)
+                        + ", barsSinceEntry=" + IntegerToString(barsSinceEntry)
+                        + ", emaDelta=" + DoubleToStr(emaDelta, Digits + 2));
+               if(ExitOrderNow(OrderTicket(), OrderLots(), Bid, clrBlue))
+                  continue;
+            }
          }
+
+         TryExtendWinnerTakeProfit(true, OrderOpenPrice(), risk, rrNow);
 
          double newSL = BuyLockedSLFromRR(OrderOpenPrice(), risk, rrNow, OrderStopLoss());
 
@@ -640,12 +810,24 @@ void ManageTrades()
          if(risk <= 0) continue;
          double rrNow = (OrderOpenPrice() - Ask) / risk;
 
-         if(SellEMAFailureExit(rrNow))
+         if(UseExitOnEMAFailure)
          {
-            DebugLog("EMA failure exit triggered for sell. ticket=" + IntegerToString(OrderTicket()) + ", rr=" + DoubleToStr(rrNow, 2));
-            if(ExitOrderNow(OrderTicket(), OrderLots(), Ask, clrRed))
-               continue;
+            double emaFast = iMA(Symbol(), EntryTF, FastEMA, 0, MODE_EMA, PRICE_CLOSE, 1);
+            double close1 = iClose(Symbol(), EntryTF, 1);
+            double open1 = iOpen(Symbol(), EntryTF, 1);
+            double emaDelta = NormalizeDouble(close1 - emaFast, Digits + 2);
+            int barsSinceEntry = BarsSinceEntry(OrderOpenTime());
+            if(SellEMAFailureExit(rrNow, emaFast, close1, open1, barsSinceEntry, emaDelta))
+            {
+               DebugLog("EMA failure exit triggered for sell. ticket=" + IntegerToString(OrderTicket()) + ", rr=" + DoubleToStr(rrNow, 2)
+                        + ", barsSinceEntry=" + IntegerToString(barsSinceEntry)
+                        + ", emaDelta=" + DoubleToStr(emaDelta, Digits + 2));
+               if(ExitOrderNow(OrderTicket(), OrderLots(), Ask, clrRed))
+                  continue;
+            }
          }
+
+         TryExtendWinnerTakeProfit(false, OrderOpenPrice(), risk, rrNow);
 
          double newSL = SellLockedSLFromRR(OrderOpenPrice(), risk, rrNow, OrderStopLoss());
 
@@ -671,6 +853,11 @@ void OnTick()
 
    if(!IsNewBar()) return;
 
+   double currentADX = 0;
+   if(UseADXFilter)
+      currentADX = iADX(Symbol(), TrendTF, ADXPeriod, PRICE_CLOSE, MODE_MAIN, 1);
+
+   CaptureVolatilityRatio();
    string sessionLabel = CurrentSessionLabel();
    if(!InSession())
    {
@@ -678,8 +865,6 @@ void OnTick()
       return;
    }
    if(!SpreadOK()) return;
-   if(!VolatilityRegimeOK()) return;
-   if(!ADXTrendStrengthOK()) return;
    if(HasCooldown()) return;
    if(OneTradeAtATime && CountOpenPositions() > 0)
    {
@@ -700,7 +885,7 @@ void OnTick()
 
    DebugLog("Bar check => bullTrend=" + IntegerToString(bullTrend) + ", bearTrend=" + IntegerToString(bearTrend) + ", bullSignal=" + IntegerToString(bullSignal) + ", bearSignal=" + IntegerToString(bearSignal));
 
-   if(bullTrend && bullSignal)
+   if(bullTrend && bullSignal && ADXTrendStrengthOK(false, currentADX) && VolatilityRegimeOKForDirection(false))
    {
       OpenBuy();
       return;
@@ -708,7 +893,21 @@ void OnTick()
 
    if(bearTrend && bearSignal)
    {
-      OpenSell();
-      return;
+      bool bearAdxOk = ADXTrendStrengthOK(true, currentADX);
+      bool bearVolOk = VolatilityRegimeOKForDirection(true);
+      if(bearAdxOk && bearVolOk)
+      {
+         OpenSell();
+         return;
+      }
+
+      DebugLog("Bear entry blocked after trend/signal: currentADX=" + DoubleToStr(currentADX, 2)
+               + ", minADXBear=" + DoubleToStr(MinADXTrendStrengthBear, 2)
+               + ", adxOk=" + IntegerToString(bearAdxOk ? 1 : 0)
+               + ", lastATRRatio=" + DoubleToStr(lastATRRatio, 2)
+               + ", ratioValid=" + IntegerToString(lastATRRatioValid ? 1 : 0)
+               + ", minATRBear=" + DoubleToStr(MinATRRatioToBaselineBear, 2)
+               + ", bearATRRelaxation=" + DoubleToStr(BearATRRelaxation, 2)
+               + ", volOk=" + IntegerToString(bearVolOk ? 1 : 0));
    }
 }

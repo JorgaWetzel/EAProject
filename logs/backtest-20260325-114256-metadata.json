@@ -1,0 +1,22 @@
+﻿{
+    "timestamp":  "2026-03-25T11:42:56",
+    "iniPath":  "C:\\EAProject\\requests\\backtest-20260325-114256.ini",
+    "reportName":  "XAUUSD_RobiTrendEA_sar_trailing_2024",
+    "reportPath":  "C:\\EAProject\\reports\\XAUUSD_RobiTrendEA_sar_trailing_2024",
+    "expert":  "XAUUSD_RobiTrendEA.ex4",
+    "symbol":  "XAUUSD",
+    "period":  "M15",
+    "fromDate":  "2024.01.01",
+    "toDate":  "2024.12.31",
+    "model":  "0",
+    "spread":  "Current",
+    "deposit":  "10000",
+    "leverage":  "1:100",
+    "presetRequest":  "",
+    "presetApplied":  null,
+    "presetSource":  null,
+    "setFileForIni":  null,
+    "status":  "completed",
+    "completedAt":  "2026-03-25T11:48:07",
+    "reportFile":  "C:\\EAProject\\reports\\XAUUSD_RobiTrendEA_sar_trailing_2024\\StrategyTester.htm"
+}

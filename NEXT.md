@@ -1,13 +1,41 @@
 # NEXT.md
 
-## Next Concrete Steps
+## Erledigter Schritt
+- **SAR/Trailing/Spread Backtest 2024 abgeschlossen** (2026-03-25)
+- Report: `reports/XAUUSD_RobiTrendEA_sar_trailing_2024/StrategyTester.htm`
+- Ergebnis: Profit Factor 0.86 (leichte Verbesserung vs. Baseline 0.73), aber netto -57.64
 
-1. The focused baseline rerun `XAUUSD_RobiTrendEA_baseline_2024-rerun-20260319-1710` has now been checked both via watcher and by direct filesystem inspection; its report folder exists but still contains no `StrategyTester*` files. At the ~17:40 CEST decision window, terminate `terminal.exe` and relaunch one single clearly named baseline rerun if this remains unchanged.
-   - The fresh pre-17:40 filesystem check is the final confirmation that this is not just a stale watcher snapshot.
-   - After relaunch, rerun `python scripts/watch_backtest_reports.py` and trust the first report only if `reports/backtest-status-latest.md` shows no period-mismatch warning.
-2. Keep watching runtime logs for `[RobiTrendEA]` / `build=2026-03-18_1502-live-verify`; the latest traces remain empty, so rerun `scripts/watch_robi_runtime.py`, `scripts/Inspect-MT4ProfileEA.ps1`, and `scripts/Parse-MT4Report.ps1` once those lines or a fresh verified report file appear.
-3. Keep the `short-arm-variant-20260319-v9` instrumentation ready, but avoid blind watcher loops while verified report ownership remains unresolved.
-4. After the next verified single-run report is parsed, decide whether the next code-backed change should target the sell-path blocker (ADX/ATR/session gates) or winner monetization (RR stages / dynamic TP extensions).
+## Infrastruktur-Fix (WICHTIG)
+`Invoke-MT4Backtest.ps1` muss angepasst werden: MT4 ignoriert absolute Pfade in `TestReport`.
+**Fix:** `TestReport` als relativen Namen übergeben, danach Report aus dem MT4 Data Folder kopieren.
+- MT4 schreibt Report immer nach: `C:\Users\JorgaWetzel\AppData\Roaming\MetaQuotes\Terminal\A742C20D3CB9E226FCACC967FB1262C8\<ReportName>.htm`
+
+## Nächste Schritte
+
+### 1. SAR-Parameter optimieren (Priorität: HOCH)
+Der aktuelle SAR-Filter (Step=0.56, Max=9.0) verbessert zwar den Profit Factor, aber die Win-Rate
+ist zu tief (42%). Mögliche Anpassungen:
+- `SAR_Step` reduzieren (z.B. 0.02 Standard, oder 0.1) → weniger Fehlsignale
+- `SAR_Max` anpassen (Standard 0.2, aktuell 9.0 ist sehr hoch)
+- SAR-Filter eventuell nur für Short-Trades aktivieren (Short 40.48% vs Long 44.16%)
+
+### 2. Trailing Stop adjustieren
+- Aktuell: `FixedTrailingStopPoints=25`
+- Short-Trades verlieren öfter → möglicherweise Trail zu eng
+- Test: 50 oder 100 Points
+
+### 3. Direkten Vergleich 2024 herstellen
+- Baseline-Run für 2024 (ohne SAR-Filter) starten um apple-to-apple Vergleich zu haben
+- Aktueller Baseline ist 2025 Q1 mit nur 10 Trades → nicht repräsentativ
+
+### 4. Invoke-MT4Backtest.ps1 fixen
+Relativen Report-Pfad verwenden + Post-Copy implementieren.
+
+## Erkenntnisse
+- SAR_Step=0.56 ist sehr aggressiv (Standard MT4 ist 0.02)
+- Win-Rate Short < Win-Rate Long → Short-Arm Hypothese bestätigt sich weiter
+- Spread-Filter (MaxSpreadPointsHard=80) hat bei 161 Trades kaum gefiltert
 
 ## Rule
-Warten auf denselben unveränderten Lauf/Logzustand gilt nicht als Fortschritt. Wenn ein Lauf hängt oder keine neuen Artefakte liefert, aktiv abbrechen und einen neuen klaren Test starten.
+Warten auf denselben unveränderten Lauf/Logzustand gilt nicht als Fortschritt.
+Wenn der Lauf nach angemessener Zeit (ca. 30 Minuten) keine Artefakte liefert, aktiv abbrechen und neu starten.

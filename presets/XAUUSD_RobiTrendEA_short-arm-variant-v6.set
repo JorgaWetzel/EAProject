@@ -1,0 +1,12 @@
+UseSessionFilter=1
+UseSplitSessionWindows=0
+SessionStartHourUTC=1
+SessionEndHourUTC=23
+AvoidFridayLateSession=0
+MinADXTrendStrength=18.0
+MinADXTrendStrengthBear=15.0
+MinRRForEMAFailureBear=0.75
+MinBarsForExitBear=8
+MinEMADeltaBear=0.015
+MinATRRatioToBaselineBear=0.55
+BearATRRelaxation=0.20

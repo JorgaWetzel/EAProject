@@ -1,0 +1,8 @@
+UseSessionFilter=1
+UseSplitSessionWindows=0
+SessionStartHourUTC=0
+SessionEndHourUTC=24
+AvoidFridayLateSession=0
+MagicNumber=12345678
+MinATRRatioToBaselineBear=0.50
+MinADXTrendStrength=5.0

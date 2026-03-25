@@ -1,0 +1,13 @@
+; Preset for XAUUSD_RobiTrendEA with SAR/Trailing/Spread from GOLDEN BEATS screenshot
+; Created: 2026-03-25
+
+; Filters
+UseParabolicSARFilter=true
+SAR_Step=0.56
+SAR_Max=9.0
+
+UseFixedTrailingStop=true
+FixedTrailingStopPoints=25
+
+UseHardSpreadLimit=true
+MaxSpreadPointsHard=80

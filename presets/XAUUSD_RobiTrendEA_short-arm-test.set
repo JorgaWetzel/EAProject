@@ -1,0 +1,7 @@
+MinADXTrendStrength=18.0
+MinRRForEMAFailureBear=0.90
+MinBarsForExitBear=12
+MinEMADeltaBear=0.03
+MinATRRatioToBaselineBear=0.60
+BearATRRelaxation=0.10
+EnableDebugLogs=1
